@@ -480,6 +480,8 @@ TEST(evaluateBoardTest, Group) {
     got = evaluateBoard(*board, 0, Colour::WHITE);
     want = "ok 0 2";
 
+    ASSERT_EQ(got, want);
+
     board = new Board(9);
     board->set(0, Colour::BLACK);
     board->set(1, Colour::BLACK);
@@ -609,7 +611,7 @@ TEST(setBoardState, Set9x9) {
     // Input too long
     success = true;
     board = new Board(9);
-    input = "01220112021010221100122101211232010122011020201120221010212001122100120201021211012212";
+    input = "01220112021010221100122101211222010122011020201120221010212001122100120201021211012212";
     success = board->setBoardState(input);
     ASSERT_EQ(success, false);
 }

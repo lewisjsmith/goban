@@ -53,12 +53,20 @@ const std::vector<Colour>& Board::getBoardState() {
 }
 
 bool Board::setBoardState(const std::string& boardState) {
-    unsigned int width = std::sqrt(boardState.size());
-    if(!isValidBoardSize(width)) return false;
+    
+    if(boardState.size() != width * width) return false;
+
+    std::vector<Colour> new_state;
+    new_state.reserve(boardState.size());
+
     for(unsigned int i = 0; i < boardState.size(); i++) {
         Colour stone_colour = static_cast<Colour>(boardState[i] - '0');
         if(stone_colour != Colour::CLEAR && stone_colour != Colour::BLACK && stone_colour != Colour::WHITE) return false;
-        set(i, stone_colour); 
+        new_state.push_back(stone_colour);
+    }
+
+    for(unsigned int i = 0; i < new_state.size(); i++) {
+        set(i, new_state[i]); 
     }
     
     return true;
@@ -103,7 +111,7 @@ std::vector<Colour>* Board::getBoardHistory() {
     return board_history;
 }
 
-bool Board::undo() {
+void Board::undo() {
     board = board_history[1];
 }
 

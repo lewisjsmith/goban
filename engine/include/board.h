@@ -41,7 +41,7 @@ class Board {
 
     void updateBoardHistory();
 
-    bool undo();
+    void undo();
 
     std::string to_string(const std::vector<Colour>&);
 

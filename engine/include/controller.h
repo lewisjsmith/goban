@@ -26,7 +26,7 @@ std::vector<unsigned int> getNeighbours(const Board& board, unsigned int pos) {
     // Left
     if(pos > min) if(pos%width != 0) neighbours.push_back(pos - 1);
     // Right 
-    if(pos < max) if((pos-(width - 1))%width != 0 || pos == 0) neighbours.push_back(pos + 1);
+    if(pos < max) if(pos%width != width - 1) neighbours.push_back(pos + 1);
     // Up
     if(pos >= width) neighbours.push_back(pos - width);
     // Down 
@@ -38,8 +38,8 @@ std::vector<unsigned int> getNeighbours(const Board& board, unsigned int pos) {
 // getGroupGivenSingleStone
 std::vector<unsigned int> getGroup(const Board& board, unsigned int pos, Colour colour) {
 
-    if(board.isOutOfBounds(pos)) return {};
-    if(colour == Colour::CLEAR) return {};
+    if(colour == Colour::CLEAR || colour == Colour::OOB) return {};
+    if(board.get(pos) != colour) return {};
 
     std::vector<unsigned int> group;
     std::unordered_set<unsigned int> seen = {pos};
