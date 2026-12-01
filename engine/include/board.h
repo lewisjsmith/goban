@@ -1,56 +1,58 @@
 #ifndef  BOARD_H
 #define  BOARD_H
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
 #include <vector>
 #include <string>
-#include <utility>
 
-enum class Colour : char {
+enum class Colour : uint8_t {
     CLEAR = 0,
     BLACK = 1,
     WHITE = 2,
     OOB = 3
 };
 
+enum class BoardSize : std::size_t {
+    NINE = 9,
+    THIRTEEN = 13,
+    NINETEEN = 19
+};
+
 class Board {
+public:
+    using State     = std::vector<Colour>;
+    using History   = std::array<State, 2>;
 
-    public:
     Board();
-    Board(unsigned int);
+    explicit Board(BoardSize width);
 
-    bool set(unsigned int, Colour); 
-    Colour get(unsigned int) const;
+    Colour get(std::size_t pos) const;
+    std::size_t getWidth() const;
+    const State& getState() const;
+    const History& getHistory() const;
 
-    const std::vector<Colour>& getBoardState();
-    bool setBoardState(const std::string&);
+    bool setWidth(BoardSize width);
+    bool setBoardState(const std::string& state);
+    bool placeStone(std::size_t pos, Colour colour);
+    bool removeStone(std::size_t pos);
+    void resetBoard();
 
-    void printBoard();
+    void pushHistory();
+    void resetHistory();
+    void revertHistory();
 
-    unsigned int getWidth() const;
-    bool setWidth(unsigned int);
+    void print() const;
+    static bool isValidColour(Colour colour);
+    static std::string to_string(const State& state);
 
-    bool placeStone(unsigned int, Colour);
-    bool removeStone(unsigned int);
+private:
+    bool set(std::size_t pos, Colour colour);
 
-    bool isOutOfBounds(unsigned int) const;
-
-    static bool isValidBoardSize(unsigned int);
-    static bool isValidBoardValue(Colour);
-
-    std::vector<Colour>* getBoardHistory();
-
-    void updateBoardHistory();
-
-    void undo();
-
-    std::string to_string(const std::vector<Colour>&);
-
-    std::vector<Colour> board_history[2];
-
-    // private:
-    std::vector<Colour> board;
-    unsigned int width;
-    
+    std::size_t width_;
+    State       state_;
+    History     history_;
 };
 
 #endif

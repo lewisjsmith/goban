@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(game_lib
     src/board.cpp
+    src/controller.cpp
 )
 
 target_include_directories(game_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

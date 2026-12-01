@@ -1,129 +1,153 @@
-#include <stdexcept>
-#include <string>
-#include <iostream>
-#include <sstream>
-#include <cmath>
-#include <utility>
-
 #include "board.h"
 
-Board::Board() : width(9) {
-    board = std::vector<Colour>(9*9, Colour::CLEAR); 
-    board_history[0] = board;
-    board_history[1] = board;
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <utility>
+
+namespace {
+
+    bool isStone(Colour colour) {
+        return colour == Colour::BLACK || colour == Colour::WHITE;
+    }
+
+    bool isValidBoardSize(BoardSize size) {
+        switch(size) {
+            case BoardSize::NINE:
+            case BoardSize::THIRTEEN:
+            case BoardSize::NINETEEN:
+                return true;
+        }
+        return false;
+    }
+
+    Board::State emptyState(std::size_t width) {
+        return Board::State(width*width, Colour::CLEAR);
+    }
+
 }
 
-Board::Board(unsigned int size) : width(size) {
-    if(isValidBoardSize(size)) {
-        board = std::vector<Colour>(size*size, Colour::CLEAR);
-        board_history[0] = board;
-        board_history[1] = board;
-    }
-    else {
-        throw std::runtime_error("Invalid board size");
-    }
+// ---- Construction ----------------------------------------------------
+
+Board::Board() : Board(BoardSize::NINE) {}
+
+Board::Board(BoardSize width) {
+    if(!setWidth(width)) throw std::invalid_argument("Invalid board size");
 }
 
-bool Board::placeStone(unsigned int pos, Colour colour){
-    Colour curr = get(pos);
-    if(curr == Colour::CLEAR && (colour == Colour::BLACK || colour == Colour::WHITE)){ 
+// ---- Queries ---------------------------------------------------------
+
+Colour Board::get(std::size_t pos) const {
+    if(pos >= state_.size()) return Colour::OOB;
+    return state_[pos];
+}
+
+std::size_t Board::getWidth() const {
+    return width_;
+}
+
+const Board::State& Board::getState() const {
+    return state_;
+}
+
+const Board::History& Board::getHistory() const {
+    return history_;
+}
+
+// ---- Mutation --------------------------------------------------------
+
+// Rejects values static_cast into BoardSize that aren't 9, 13 or 19
+bool Board::setWidth(BoardSize width) {
+    if(!isValidBoardSize(width)) return false;
+    width_ = static_cast<std::size_t>(width);
+    state_ = emptyState(width_);
+    resetHistory();
+    return true;
+}
+
+// Resets history_ to the loaded state
+bool Board::setBoardState(const std::string& state) {
+    if(state.size() != state_.size()) return false;
+
+    State new_state;
+    new_state.reserve(state.size());
+
+    for(char c : state) {
+        if(c < '0' || c > '2') return false;
+        new_state.push_back(static_cast<Colour>(c - '0'));
+    }
+
+    state_ = std::move(new_state);
+    resetHistory();
+    return true;
+}
+
+bool Board::placeStone(std::size_t pos, Colour colour) {
+    if(get(pos) == Colour::CLEAR && isStone(colour)) {
         return set(pos, colour);
     }
     return false;
-};
+}
 
-bool Board::removeStone(unsigned int pos){
+bool Board::removeStone(std::size_t pos) {
     return set(pos, Colour::CLEAR);
-};
-
-bool Board::set(unsigned int pos, Colour colour) {
-    if(!isValidBoardValue(colour)) return false;
-    if(isOutOfBounds(pos)) return false;
-    board[pos] = colour;
-    return true;
-};
-
-Colour Board::get(unsigned int pos) const {
-    if(isOutOfBounds(pos)) return Colour::OOB;
-    return board[pos];
-};
-
-const std::vector<Colour>& Board::getBoardState() {
-    return board;
 }
 
-bool Board::setBoardState(const std::string& boardState) {
-    
-    if(boardState.size() != width * width) return false;
-
-    std::vector<Colour> new_state;
-    new_state.reserve(boardState.size());
-
-    for(unsigned int i = 0; i < boardState.size(); i++) {
-        Colour stone_colour = static_cast<Colour>(boardState[i] - '0');
-        if(stone_colour != Colour::CLEAR && stone_colour != Colour::BLACK && stone_colour != Colour::WHITE) return false;
-        new_state.push_back(stone_colour);
-    }
-
-    for(unsigned int i = 0; i < new_state.size(); i++) {
-        set(i, new_state[i]); 
-    }
-    
-    return true;
+void Board::resetBoard() {
+    state_ = emptyState(width_);
+    resetHistory();
 }
 
-void Board::printBoard() {
-    std::ostringstream boardDebug;
-    for(int i = 0; i < board.size(); i++) {
-        boardDebug << (int)board[i] << " ";
-        if((i+1)%width == 0) {
-            boardDebug << "\n";
+// ---- History / ko ----------------------------------------------------
+
+void Board::pushHistory() {
+    history_[0] = history_[1];
+    history_[1] = state_;
+}
+
+void Board::resetHistory() {
+    history_[0] = state_;
+    history_[1] = state_;
+}
+
+void Board::revertHistory() {
+    state_ = history_[1];
+}
+
+// ---- Utilities -------------------------------------------------------
+
+// Helper functions, separate header?
+void Board::print() const {
+    const std::string cells = to_string(state_);
+    std::ostringstream out;
+    for(std::size_t i = 0; i < cells.size(); i++) {
+        out << cells[i] << " ";
+        if((i+1)%width_ == 0) {
+            out << "\n";
         }
     }
-    std::cout << boardDebug.str() << std::endl;
+    std::cout << out.str() << std::endl;
 }
 
-unsigned int Board::getWidth() const {
-    return width;
-}
-
-bool Board::setWidth(unsigned int size) {
-    if(!isValidBoardSize(size)) return false;
-    width = size;
-    return true;
-}
-
-bool Board::isOutOfBounds(unsigned int pos) const {
-    return pos >= (width*width);
-}
-
-bool Board::isValidBoardSize(unsigned int size) {
-    return (size == 9 || size == 13 || size == 19);
-}
-
-bool Board::isValidBoardValue(Colour colour) {
+// Possibly refactor
+bool Board::isValidColour(Colour colour) {
     return colour == Colour::BLACK ||
         colour == Colour::WHITE ||
         colour == Colour::CLEAR;
 }
 
-std::vector<Colour>* Board::getBoardHistory() {
-    return board_history;
-}
-
-void Board::undo() {
-    board = board_history[1];
-}
-
-void Board::updateBoardHistory() {
-        board_history[0] = board_history[1];
-        board_history[1] = board;
-}
-
-std::string Board::to_string(const std::vector<Colour>& board_state) {
+std::string Board::to_string(const State& state) {
     std::ostringstream oss;
-    for(auto& c : board_state) {
+    for(auto& c : state) {
         oss << static_cast<int>(c);
     }
     return oss.str();
+}
+
+// ---- Private ---------------------------------------------------------
+
+bool Board::set(std::size_t pos, Colour colour) {
+    if(pos >= state_.size()) return false;
+    state_[pos] = colour;
+    return true;
 }

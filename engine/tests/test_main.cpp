@@ -23,63 +23,63 @@
 */
 
 TEST(getNeighboursTest, OOB) {
-    Board* board = new Board(9); 
-    std::vector<unsigned int> a = {};
-    std::vector<unsigned int> b = getNeighbours(*board, -1);
-    std::vector<unsigned int> c = getNeighbours(*board, 81);
+    Board board(BoardSize::NINE); 
+    std::vector<std::size_t> a = {};
+    std::vector<std::size_t> b = getNeighbours(board, -1);
+    std::vector<std::size_t> c = getNeighbours(board, 81);
     ASSERT_EQ(a, b);
     ASSERT_EQ(a, c);
 
-    board = new Board(13); 
-    std::vector<unsigned int> d = {};
-    std::vector<unsigned int> e = getNeighbours(*board, -1);
-    std::vector<unsigned int> f = getNeighbours(*board, 169);
+    board = Board(BoardSize::THIRTEEN); 
+    std::vector<std::size_t> d = {};
+    std::vector<std::size_t> e = getNeighbours(board, -1);
+    std::vector<std::size_t> f = getNeighbours(board, 169);
     ASSERT_EQ(d, e);
     ASSERT_EQ(d, f);
 
-    board = new Board(19); 
-    std::vector<unsigned int> g = {};
-    std::vector<unsigned int> h = getNeighbours(*board, -1);
-    std::vector<unsigned int> i = getNeighbours(*board, 361);
+    board = Board(BoardSize::NINETEEN); 
+    std::vector<std::size_t> g = {};
+    std::vector<std::size_t> h = getNeighbours(board, -1);
+    std::vector<std::size_t> i = getNeighbours(board, 361);
     ASSERT_EQ(g, h);
     ASSERT_EQ(g, i);
 }
 
 TEST(getNeighboursTest, BoundarySingleStone9x9) {
     // Top left
-    Board* board = new Board(9); 
-    std::vector<unsigned int> a = getNeighbours(*board, 0);
-    std::vector<unsigned int> b = {1, 9};
+    Board board(BoardSize::NINE); 
+    std::vector<std::size_t> a = getNeighbours(board, 0);
+    std::vector<std::size_t> b = {1, 9};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
     // Top right
-    board = new Board(9); 
-    a = getNeighbours(*board, 8);
+    board.resetBoard(); 
+    a = getNeighbours(board, 8);
     b = {7, 17};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
     // Bottom left
-    board = new Board(9); 
-    a = getNeighbours(*board, 72);
+    board.resetBoard(); 
+    a = getNeighbours(board, 72);
     b = {63, 73};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
     // Bottom right
-    board = new Board(9); 
-    a = getNeighbours(*board, 80);
+    board.resetBoard(); 
+    a = getNeighbours(board, 80);
     b = {71, 79};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
-    board = new Board(9); 
-    a = getNeighbours(*board, 9);
+    board.resetBoard(); 
+    a = getNeighbours(board, 9);
     b = {0, 10, 18};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
@@ -107,32 +107,32 @@ TEST(getNeighboursTest, BoundarySingleStone9x9) {
 
 TEST(getNeighboursTest, BoundarySingleStone13x13) {
     // Top left
-    Board* board = new Board(13); 
-    std::vector<unsigned int> a = getNeighbours(*board, 0);
-    std::vector<unsigned int> b = {1, 13};
+    Board board(BoardSize::THIRTEEN); 
+    std::vector<std::size_t> a = getNeighbours(board, 0);
+    std::vector<std::size_t> b = {1, 13};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
     // Top right
-    board = new Board(13); 
-    a = getNeighbours(*board, 12);
+    board = Board(BoardSize::THIRTEEN); 
+    a = getNeighbours(board, 12);
     b = {11, 25};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
     // Bottom left
-    board = new Board(13); 
-    a = getNeighbours(*board, 156);
+    board = Board(BoardSize::THIRTEEN); 
+    a = getNeighbours(board, 156);
     b = {143, 157};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
     // Bottom right
-    board = new Board(13); 
-    a = getNeighbours(*board, 168);
+    board = Board(BoardSize::THIRTEEN); 
+    a = getNeighbours(board, 168);
     b = {155, 167};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
@@ -167,32 +167,32 @@ TEST(getNeighboursTest, BoundarySingleStone13x13) {
 TEST(getNeighboursTest, BoundarySingleStone19x19) {
 
     // Top left
-    Board* board = new Board(19); 
-    std::vector<unsigned int> a = getNeighbours(*board, 0);
-    std::vector<unsigned int> b = {1, 19};
+    Board board(BoardSize::NINETEEN); 
+    std::vector<std::size_t> a = getNeighbours(board, 0);
+    std::vector<std::size_t> b = {1, 19};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
     // Top right
-    board = new Board(19); 
-    a = getNeighbours(*board, 18);
+    board = Board(BoardSize::NINETEEN); 
+    a = getNeighbours(board, 18);
     b = {17, 37};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
     // Bottom left
-    board = new Board(19); 
-    a = getNeighbours(*board, 342);
+    board = Board(BoardSize::NINETEEN); 
+    a = getNeighbours(board, 342);
     b = {323, 343};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 
     // Bottom right
-    board = new Board(19); 
-    a = getNeighbours(*board, 360);
+    board = Board(BoardSize::NINETEEN); 
+    a = getNeighbours(board, 360);
     b = {341, 359};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
@@ -200,375 +200,378 @@ TEST(getNeighboursTest, BoundarySingleStone19x19) {
 }
 
 TEST(getNeighboursTest, NonBoundarySingleStone) {
-    Board* board = new Board(9); 
-    std::vector<unsigned int> a = getNeighbours(*board, 11);
-    std::vector<unsigned int> b = {2, 10, 12, 20};
+    Board board(BoardSize::NINE); 
+    std::vector<std::size_t> a = getNeighbours(board, 11);
+    std::vector<std::size_t> b = {2, 10, 12, 20};
     std::sort(a.begin(), a.end());
     std::sort(b.begin(), b.end());
     ASSERT_EQ(a, b);
 }
 
-TEST(setTest, Inputs) {
-    Board* board = new Board(9);
-    bool a = board->set(-1, Colour::BLACK);
+// set() is now private - placeStone/removeStone are the public mutators
+TEST(placeStoneTest, Inputs) {
+    Board board(BoardSize::NINE);
+    bool a = board.placeStone(-1, Colour::BLACK);
     ASSERT_EQ(a, false);
 
-    a = board->set(81, Colour::BLACK); 
+    a = board.placeStone(81, Colour::BLACK); 
     ASSERT_EQ(a, false);
 
-    a = board->set(0, Colour::OOB);
+    a = board.placeStone(0, Colour::OOB);
     ASSERT_EQ(a, false);
 
-    a = board->set(0, Colour::CLEAR);
+    // CLEAR is not a stone - use removeStone instead
+    a = board.placeStone(0, Colour::CLEAR);
+    ASSERT_EQ(a, false);
+
+    a = board.placeStone(0, static_cast<Colour>(4));
+    ASSERT_EQ(a, false);
+
+    a = board.placeStone(0, Colour::BLACK);
     ASSERT_EQ(a, true);
 
-    a = board->set(0, Colour::BLACK);
-    ASSERT_EQ(a, true);
-
-    a = board->set(0, Colour::WHITE);
-    ASSERT_EQ(a, true);
-
-    a = board->set(0, static_cast<Colour>(4));
+    // Occupied
+    a = board.placeStone(0, Colour::WHITE);
     ASSERT_EQ(a, false);
+    ASSERT_EQ(board.get(0), Colour::BLACK);
+}
+
+TEST(removeStoneTest, Inputs) {
+    Board board(BoardSize::NINE);
+    bool a = board.removeStone(-1);
+    ASSERT_EQ(a, false);
+
+    a = board.removeStone(81);
+    ASSERT_EQ(a, false);
+
+    board.placeStone(0, Colour::BLACK);
+    a = board.removeStone(0);
+    ASSERT_EQ(a, true);
+    ASSERT_EQ(board.get(0), Colour::CLEAR);
 }
 
 TEST(getTest, OOBInputs) {
-    Board* board = new Board(9);
-    Colour a = board->get(-1);
+    Board board(BoardSize::NINE);
+    Colour a = board.get(-1);
     ASSERT_EQ(a, Colour::OOB);
 
-    a = board->get(81);
+    a = board.get(81);
     ASSERT_EQ(a, Colour::OOB);
 }
 
 TEST(getTest, BoardUpdates) {
-    Board* board = new Board(9);
-    Colour a = board->get(50);
+    Board board(BoardSize::NINE);
+    Colour a = board.get(50);
     ASSERT_EQ(a, Colour::CLEAR);
 
-    board->set(30, Colour::BLACK);
-    a = board->get(30);
+    board.placeStone(30, Colour::BLACK);
+    a = board.get(30);
     ASSERT_EQ(a, Colour::BLACK);
 
-    board->set(30, Colour::WHITE);
-    a = board->get(30);
-    ASSERT_EQ(a, Colour::WHITE);
-
-    board->set(30, Colour::CLEAR);
-    a = board->get(30);
+    board.removeStone(30);
+    a = board.get(30);
     ASSERT_EQ(a, Colour::CLEAR);
+
+    board.placeStone(30, Colour::WHITE);
+    a = board.get(30);
+    ASSERT_EQ(a, Colour::WHITE);
 }
 
 TEST(getGroupTest, BoundarySingleStone) {
-    Board* board;
-    std::vector<unsigned int> got;
-    std::vector<unsigned int> want;
+    Board board(BoardSize::NINE);
+    std::vector<std::size_t> got;
+    std::vector<std::size_t> want;
 
     // Corners
-    board = new Board(9); 
-    board->set(0, Colour::BLACK);
-    got = getGroup(*board, 0, Colour::BLACK);
+    board.placeStone(0, Colour::BLACK);
+    got = getGroup(board, 0, Colour::BLACK);
     want = {0};
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(8, Colour::BLACK);
-    got = getGroup(*board, 8, Colour::BLACK);
+    board.resetBoard(); 
+    board.placeStone(8, Colour::BLACK);
+    got = getGroup(board, 8, Colour::BLACK);
     want = {8};
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(72, Colour::BLACK);
-    got = getGroup(*board, 72, Colour::BLACK);
+    board.resetBoard(); 
+    board.placeStone(72, Colour::BLACK);
+    got = getGroup(board, 72, Colour::BLACK);
     want = {72};
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(80, Colour::BLACK);
-    got = getGroup(*board, 80, Colour::BLACK);
+    board.resetBoard(); 
+    board.placeStone(80, Colour::BLACK);
+    got = getGroup(board, 80, Colour::BLACK);
     want = {80};
     ASSERT_EQ(got, want);
 
     // Sides
-    board = new Board(9); 
-    board->set(4, Colour::BLACK);
-    got = getGroup(*board, 4, Colour::BLACK);
+    board.resetBoard(); 
+    board.placeStone(4, Colour::BLACK);
+    got = getGroup(board, 4, Colour::BLACK);
     want = {4};
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(44, Colour::BLACK);
-    got = getGroup(*board, 44, Colour::BLACK);
+    board.resetBoard(); 
+    board.placeStone(44, Colour::BLACK);
+    got = getGroup(board, 44, Colour::BLACK);
     want = {44};
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(76, Colour::BLACK);
-    got = getGroup(*board, 76, Colour::BLACK);
+    board.resetBoard(); 
+    board.placeStone(76, Colour::BLACK);
+    got = getGroup(board, 76, Colour::BLACK);
     want = {76};
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(36, Colour::BLACK);
-    got = getGroup(*board, 36, Colour::BLACK);
+    board.resetBoard(); 
+    board.placeStone(36, Colour::BLACK);
+    got = getGroup(board, 36, Colour::BLACK);
     want = {36};
     ASSERT_EQ(got, want);
 }
 
 TEST(getGroupTest, SingleStone) {
-    Board* board;
-    std::vector<unsigned int> got;
-    std::vector<unsigned int> want;
-
-    board = new Board(9); 
-    board->set(31, Colour::BLACK);
-    got = getGroup(*board, 31, Colour::BLACK);
+    Board board(BoardSize::NINE);
+    std::vector<std::size_t> got;
+    std::vector<std::size_t> want;
+    board.placeStone(31, Colour::BLACK);
+    got = getGroup(board, 31, Colour::BLACK);
     want = {31};
     ASSERT_EQ(got, want);
 }
 
 TEST(getGroupTest, BoundaryGroup) {
-    Board* board;
-    std::vector<unsigned int> got;
-    std::vector<unsigned int> want;
-
-    board = new Board(9); 
-    board->set(0, Colour::BLACK);
-    board->set(1, Colour::BLACK);
-    board->set(9, Colour::BLACK);
-    got = getGroup(*board, 0, Colour::BLACK);
+    Board board(BoardSize::NINE);
+    std::vector<std::size_t> got;
+    std::vector<std::size_t> want;
+    board.placeStone(0, Colour::BLACK);
+    board.placeStone(1, Colour::BLACK);
+    board.placeStone(9, Colour::BLACK);
+    got = getGroup(board, 0, Colour::BLACK);
     want = {0, 1, 9};
     ASSERT_EQ(got, want);
 }
 
 TEST(getGroupTest, Group) {
-    Board* board;
-    std::vector<unsigned int> got;
-    std::vector<unsigned int> want;
-
-    board = new Board(9); 
-    board->set(22, Colour::BLACK);
-    board->set(31, Colour::BLACK);
-    board->set(40, Colour::BLACK);
-    board->set(30, Colour::BLACK);
-    board->set(32, Colour::BLACK);
-    got = getGroup(*board, 31, Colour::BLACK);
+    Board board(BoardSize::NINE);
+    std::vector<std::size_t> got;
+    std::vector<std::size_t> want;
+    board.placeStone(22, Colour::BLACK);
+    board.placeStone(31, Colour::BLACK);
+    board.placeStone(40, Colour::BLACK);
+    board.placeStone(30, Colour::BLACK);
+    board.placeStone(32, Colour::BLACK);
+    got = getGroup(board, 31, Colour::BLACK);
     want = {22, 30, 31, 32, 40};
     std::sort(got.begin(), got.end());
     ASSERT_EQ(got, want);
 }
 
 TEST(getGroupNeighboursTest, Group) {
-    Board* board;
-    std::vector<unsigned int> got;
-    std::vector<unsigned int> want;
-
-    board = new Board(9); 
-    board->set(0, Colour::BLACK);
-    board->set(1, Colour::BLACK);
-    board->set(9, Colour::BLACK);
-    got = getGroupNeighbours(*board, {0, 1, 9}, Colour::BLACK);
+    Board board(BoardSize::NINE);
+    std::vector<std::size_t> got;
+    std::vector<std::size_t> want;
+    board.placeStone(0, Colour::BLACK);
+    board.placeStone(1, Colour::BLACK);
+    board.placeStone(9, Colour::BLACK);
+    got = getGroupNeighbours(board, {0, 1, 9}, Colour::BLACK);
     want = {2, 10, 18};
     ASSERT_EQ(got, want);  
     
 
-    board = new Board(9); 
-    board->set(30, Colour::BLACK);
-    board->set(31, Colour::BLACK);
-    board->set(32, Colour::BLACK);
-    board->set(39, Colour::BLACK);
-    board->set(41, Colour::BLACK);
-    board->set(42, Colour::BLACK);
-    board->set(43, Colour::BLACK);
-    board->set(48, Colour::BLACK);
-    board->set(49, Colour::BLACK);
-    board->set(50, Colour::BLACK);
-    got = getGroupNeighbours(*board, {30, 31, 32, 39, 41, 42, 43, 48, 49, 50}, Colour::BLACK);
+    board.resetBoard(); 
+    board.placeStone(30, Colour::BLACK);
+    board.placeStone(31, Colour::BLACK);
+    board.placeStone(32, Colour::BLACK);
+    board.placeStone(39, Colour::BLACK);
+    board.placeStone(41, Colour::BLACK);
+    board.placeStone(42, Colour::BLACK);
+    board.placeStone(43, Colour::BLACK);
+    board.placeStone(48, Colour::BLACK);
+    board.placeStone(49, Colour::BLACK);
+    board.placeStone(50, Colour::BLACK);
+    got = getGroupNeighbours(board, {30, 31, 32, 39, 41, 42, 43, 48, 49, 50}, Colour::BLACK);
     std::sort(got.begin(), got.end());
     want = {21, 22, 23, 29, 33, 34, 38, 40, 44, 47, 51, 52, 57, 58, 59};
     ASSERT_EQ(got, want);   
 }
 
 TEST(getLibertiesTest, Group) {
-    Board* board;
-    std::vector<unsigned int> got;
-    std::vector<unsigned int> want;
-
-    board = new Board(9); 
-    board->set(0, Colour::BLACK);
-    got = getLiberties(*board, {1, 9});
+    Board board(BoardSize::NINE);
+    std::vector<std::size_t> got;
+    std::vector<std::size_t> want;
+    board.placeStone(0, Colour::BLACK);
+    got = getLiberties(board, {1, 9});
     want = {1, 9};
     std::sort(got.begin(), got.end());
     std::sort(want.begin(), want.end());
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(0, Colour::BLACK);
-    board->set(1, Colour::WHITE);
-    got = getLiberties(*board, {1, 9});
+    board.resetBoard(); 
+    board.placeStone(0, Colour::BLACK);
+    board.placeStone(1, Colour::WHITE);
+    got = getLiberties(board, {1, 9});
     want = {9};
     std::sort(got.begin(), got.end());
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(30, Colour::BLACK);
-    board->set(31, Colour::BLACK);
-    board->set(32, Colour::BLACK);
-    board->set(39, Colour::BLACK);
-    board->set(41, Colour::BLACK);
-    board->set(42, Colour::BLACK);
-    board->set(43, Colour::BLACK);
-    board->set(48, Colour::BLACK);
-    board->set(49, Colour::BLACK);
-    board->set(50, Colour::BLACK);
-    board->set(22, Colour::WHITE);
-    board->set(44, Colour::WHITE);
-    board->set(57, Colour::WHITE);
-    got = getLiberties(*board, {21, 22, 23, 29, 33, 34, 38, 40, 44, 47, 51, 52, 57, 58, 59});
+    board.resetBoard(); 
+    board.placeStone(30, Colour::BLACK);
+    board.placeStone(31, Colour::BLACK);
+    board.placeStone(32, Colour::BLACK);
+    board.placeStone(39, Colour::BLACK);
+    board.placeStone(41, Colour::BLACK);
+    board.placeStone(42, Colour::BLACK);
+    board.placeStone(43, Colour::BLACK);
+    board.placeStone(48, Colour::BLACK);
+    board.placeStone(49, Colour::BLACK);
+    board.placeStone(50, Colour::BLACK);
+    board.placeStone(22, Colour::WHITE);
+    board.placeStone(44, Colour::WHITE);
+    board.placeStone(57, Colour::WHITE);
+    got = getLiberties(board, {21, 22, 23, 29, 33, 34, 38, 40, 44, 47, 51, 52, 57, 58, 59});
     std::sort(got.begin(), got.end());
     want = {21, 23, 29, 33, 34, 38, 40, 47, 51, 52, 58, 59};
     ASSERT_EQ(got, want); 
 }
 
 TEST(getOppositeColourNeighboursTest, Group) {
-    Board* board;
-    std::vector<unsigned int> got;
-    std::vector<unsigned int> want;
-
-    board = new Board(9); 
-    board->set(0, Colour::BLACK);
-    got = getOppositeColourNeighbours(*board, {1, 9});
+    Board board(BoardSize::NINE);
+    std::vector<std::size_t> got;
+    std::vector<std::size_t> want;
+    board.placeStone(0, Colour::BLACK);
+    got = getOppositeColourNeighbours(board, {1, 9});
     want = {};
     std::sort(got.begin(), got.end());
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(0, Colour::BLACK);
-    board->set(1, Colour::WHITE);
-    got = getOppositeColourNeighbours(*board, {1, 9});
+    board.resetBoard(); 
+    board.placeStone(0, Colour::BLACK);
+    board.placeStone(1, Colour::WHITE);
+    got = getOppositeColourNeighbours(board, {1, 9});
     want = {1};
     std::sort(got.begin(), got.end());
     ASSERT_EQ(got, want);
 
-    board = new Board(9); 
-    board->set(30, Colour::BLACK);
-    board->set(31, Colour::BLACK);
-    board->set(32, Colour::BLACK);
-    board->set(39, Colour::BLACK);
-    board->set(41, Colour::BLACK);
-    board->set(42, Colour::BLACK);
-    board->set(43, Colour::BLACK);
-    board->set(48, Colour::BLACK);
-    board->set(49, Colour::BLACK);
-    board->set(50, Colour::BLACK);
-    board->set(22, Colour::WHITE);
-    board->set(44, Colour::WHITE);
-    board->set(57, Colour::WHITE);
-    got = getOppositeColourNeighbours(*board, {21, 22, 23, 29, 33, 34, 38, 40, 44, 47, 51, 52, 57, 58, 59});
+    board.resetBoard(); 
+    board.placeStone(30, Colour::BLACK);
+    board.placeStone(31, Colour::BLACK);
+    board.placeStone(32, Colour::BLACK);
+    board.placeStone(39, Colour::BLACK);
+    board.placeStone(41, Colour::BLACK);
+    board.placeStone(42, Colour::BLACK);
+    board.placeStone(43, Colour::BLACK);
+    board.placeStone(48, Colour::BLACK);
+    board.placeStone(49, Colour::BLACK);
+    board.placeStone(50, Colour::BLACK);
+    board.placeStone(22, Colour::WHITE);
+    board.placeStone(44, Colour::WHITE);
+    board.placeStone(57, Colour::WHITE);
+    got = getOppositeColourNeighbours(board, {21, 22, 23, 29, 33, 34, 38, 40, 44, 47, 51, 52, 57, 58, 59});
     std::sort(got.begin(), got.end());
     want = {22, 44, 57};
     ASSERT_EQ(got, want);    
 }
 
 TEST(evaluateBoardTest, Group) {
-    Board* board;
+    Board board(BoardSize::NINE);
     std::string got;
     std::string want;
-
-    board = new Board(9);
-    board->set(0, Colour::BLACK);
-    got = evaluateBoard(*board, 0, Colour::WHITE);
+    board.placeStone(0, Colour::WHITE);
+    got = evaluateBoard(board, 0, Colour::WHITE);
     want = "ok 0 2";
 
     ASSERT_EQ(got, want);
 
-    board = new Board(9);
-    board->set(0, Colour::BLACK);
-    board->set(1, Colour::BLACK);
-    board->set(9, Colour::BLACK);
-    board->set(10, Colour::BLACK);
+    board.resetBoard();
+    board.placeStone(0, Colour::BLACK);
+    board.placeStone(1, Colour::BLACK);
+    board.placeStone(9, Colour::BLACK);
+    board.placeStone(10, Colour::BLACK);
 
-    board->set(2, Colour::WHITE);
-    board->set(11, Colour::WHITE);
-    board->set(18, Colour::WHITE);
-    board->set(19, Colour::WHITE); 
+    board.placeStone(2, Colour::WHITE);
+    board.placeStone(11, Colour::WHITE);
+    board.placeStone(18, Colour::WHITE);
+    board.placeStone(19, Colour::WHITE); 
 
-    got = evaluateBoard(*board, 19, Colour::WHITE);
+    got = evaluateBoard(board, 19, Colour::WHITE);
     want = "ok 19 2 dead 0 1 9 10";
 
     ASSERT_EQ(got, want);
 
-    board = new Board(9);
-    board->set(30, Colour::BLACK);
-    board->set(31, Colour::BLACK);
-    board->set(32, Colour::BLACK);
-    board->set(39, Colour::BLACK);
-    board->set(41, Colour::BLACK);
-    board->set(48, Colour::BLACK);
-    board->set(49, Colour::BLACK);
-    board->set(50, Colour::BLACK);
+    board.resetBoard();
+    board.placeStone(30, Colour::BLACK);
+    board.placeStone(31, Colour::BLACK);
+    board.placeStone(32, Colour::BLACK);
+    board.placeStone(39, Colour::BLACK);
+    board.placeStone(41, Colour::BLACK);
+    board.placeStone(48, Colour::BLACK);
+    board.placeStone(49, Colour::BLACK);
+    board.placeStone(50, Colour::BLACK);
 
-    board->set(21, Colour::WHITE);
-    board->set(22, Colour::WHITE);
-    board->set(23, Colour::WHITE);
-    board->set(29, Colour::WHITE); 
-    board->set(33, Colour::WHITE);
-    board->set(38, Colour::WHITE);
-    board->set(40, Colour::WHITE);
-    board->set(42, Colour::WHITE);
-    board->set(47, Colour::WHITE); 
-    board->set(51, Colour::WHITE);
-    board->set(57, Colour::WHITE);
-    board->set(58, Colour::WHITE);
-    board->set(59, Colour::WHITE); 
+    board.placeStone(21, Colour::WHITE);
+    board.placeStone(22, Colour::WHITE);
+    board.placeStone(23, Colour::WHITE);
+    board.placeStone(29, Colour::WHITE); 
+    board.placeStone(33, Colour::WHITE);
+    board.placeStone(38, Colour::WHITE);
+    board.placeStone(40, Colour::WHITE);
+    board.placeStone(42, Colour::WHITE);
+    board.placeStone(47, Colour::WHITE); 
+    board.placeStone(51, Colour::WHITE);
+    board.placeStone(57, Colour::WHITE);
+    board.placeStone(58, Colour::WHITE);
+    board.placeStone(59, Colour::WHITE); 
 
-    got = evaluateBoard(*board, 40, Colour::WHITE);
+    got = evaluateBoard(board, 40, Colour::WHITE);
     want = "ok 40 2 dead 30 31 32 39 41 48 49 50";
 
     ASSERT_EQ(got, want);
 
-    board = new Board(9);
-    board->set(20, Colour::BLACK);
-    board->set(28, Colour::BLACK);
-    board->set(38, Colour::BLACK);
-    board->set(30, Colour::BLACK);
-    board->set(22, Colour::BLACK);
-    board->set(32, Colour::BLACK);
-    board->set(40, Colour::BLACK);
+    board.resetBoard();
+    board.placeStone(20, Colour::BLACK);
+    board.placeStone(28, Colour::BLACK);
+    board.placeStone(38, Colour::BLACK);
+    board.placeStone(30, Colour::BLACK);
+    board.placeStone(22, Colour::BLACK);
+    board.placeStone(32, Colour::BLACK);
+    board.placeStone(40, Colour::BLACK);
 
-    board->set(29, Colour::WHITE);
-    board->set(31, Colour::WHITE);
+    board.placeStone(29, Colour::WHITE);
+    board.placeStone(31, Colour::WHITE);
 
-    got = evaluateBoard(*board, 30 , Colour::BLACK);
+    got = evaluateBoard(board, 30 , Colour::BLACK);
     want = "ok 30 1 dead 29 31";
 
     ASSERT_EQ(got, want);
 
-    board = new Board(9);
-    board->set(30, Colour::BLACK);
-    board->set(31, Colour::BLACK);
-    board->set(32, Colour::BLACK);
-    board->set(39, Colour::BLACK);
-    board->set(41, Colour::BLACK);
-    board->set(48, Colour::BLACK);
-    board->set(49, Colour::BLACK);
-    board->set(50, Colour::BLACK);
+    board.resetBoard();
+    board.placeStone(30, Colour::BLACK);
+    board.placeStone(31, Colour::BLACK);
+    board.placeStone(32, Colour::BLACK);
+    board.placeStone(39, Colour::BLACK);
+    board.placeStone(41, Colour::BLACK);
+    board.placeStone(48, Colour::BLACK);
+    board.placeStone(49, Colour::BLACK);
+    board.placeStone(50, Colour::BLACK);
 
-    board->set(21, Colour::WHITE);
-    board->set(22, Colour::WHITE);
-    board->set(23, Colour::WHITE);
-    board->set(29, Colour::WHITE); 
+    board.placeStone(21, Colour::WHITE);
+    board.placeStone(22, Colour::WHITE);
+    board.placeStone(23, Colour::WHITE);
+    board.placeStone(29, Colour::WHITE); 
     
-    board->set(38, Colour::WHITE);
-    board->set(40, Colour::WHITE);
-    board->set(42, Colour::WHITE);
-    board->set(47, Colour::WHITE); 
-    board->set(51, Colour::WHITE);
-    board->set(57, Colour::WHITE);
-    board->set(58, Colour::WHITE);
-    board->set(59, Colour::WHITE); 
+    board.placeStone(38, Colour::WHITE);
+    board.placeStone(40, Colour::WHITE);
+    board.placeStone(42, Colour::WHITE);
+    board.placeStone(47, Colour::WHITE); 
+    board.placeStone(51, Colour::WHITE);
+    board.placeStone(57, Colour::WHITE);
+    board.placeStone(58, Colour::WHITE);
+    board.placeStone(59, Colour::WHITE); 
 
-    got = evaluateBoard(*board, 40, Colour::WHITE);
+    got = evaluateBoard(board, 40, Colour::WHITE);
     want = "invalid suicide 40 2";
 
     ASSERT_EQ(got, want);
@@ -576,10 +579,10 @@ TEST(evaluateBoardTest, Group) {
 
 TEST(setBoardState, Set9x9) {
     // Happy path
-    Board* board = new Board(9);
+    Board board(BoardSize::NINE);
     std::string input = "012201120210102211001221012112020101220110202011202210102120011221001202010212110";
-    board->setBoardState(input);
-    std::vector<Colour> newBoardState = board->getBoardState();
+    board.setBoardState(input);
+    std::vector<Colour> newBoardState = board.getState();
     std::ostringstream oss("");
     for(auto& c : newBoardState) {
         oss << static_cast<int>(c);
@@ -589,35 +592,35 @@ TEST(setBoardState, Set9x9) {
     bool success = true;
 
     // OOB value
-    board = new Board(9);
+    board.resetBoard();
     input = "012201120210102211001221012112320101220110202011202210102120011221001202010212110";
-    success = board->setBoardState(input);
+    success = board.setBoardState(input);
     ASSERT_EQ(success, false);
 
     // Erroneous value number
     success = true;
-    board = new Board(9);
+    board.resetBoard();
     input = "012201120210102211001221012112020101220115202011202210102120011221001202010212110";
-    success = board->setBoardState(input);
+    success = board.setBoardState(input);
     ASSERT_EQ(success, false);
 
     // Erroneous value letter
     success = true;
-    board = new Board(9);
+    board.resetBoard();
     input = "01220112021010221100122101211202010122t110202011202210102120011221001202010212110";
-    success = board->setBoardState(input);
+    success = board.setBoardState(input);
     ASSERT_EQ(success, false);
 
     // Input too long
     success = true;
-    board = new Board(9);
+    board.resetBoard();
     input = "01220112021010221100122101211222010122011020201120221010212001122100120201021211012212";
-    success = board->setBoardState(input);
+    success = board.setBoardState(input);
     ASSERT_EQ(success, false);
 }
 
 TEST(koRule, Repetiton) {
-    Board* board = new Board(9);
+    Board board(BoardSize::NINE);
     std::string input = std::string("000000000") + \
                         std::string("000100000") + \
                         std::string("001010000") + \
@@ -627,20 +630,20 @@ TEST(koRule, Repetiton) {
                         std::string("000000000") + \
                         std::string("000000000") + \
                         std::string("000000000");
-    bool success = board->setBoardState(input);
+    bool success = board.setBoardState(input);
     EXPECT_EQ(success, true);
 
-    board->updateBoardHistory();
+    board.pushHistory();
     
-    board->placeStone(21, Colour::WHITE);
-    board->removeStone(30);
-    board->updateBoardHistory();
-    EXPECT_EQ(isKoRepetition(*board), false);
+    board.placeStone(21, Colour::WHITE);
+    board.removeStone(30);
+    board.pushHistory();
+    EXPECT_EQ(isKoRepetition(board), false);
     
-    board->placeStone(30, Colour::BLACK);
-    board->removeStone(21);
-    ASSERT_EQ(isKoRepetition(*board), true);
+    board.placeStone(30, Colour::BLACK);
+    board.removeStone(21);
+    ASSERT_EQ(isKoRepetition(board), true);
     
-    std::string got = evaluateBoard(*board, 30, Colour::BLACK);
+    std::string got = evaluateBoard(board, 30, Colour::BLACK);
     ASSERT_EQ(got, "invalid ko 30 1");
 }
