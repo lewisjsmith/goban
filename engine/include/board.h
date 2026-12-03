@@ -25,24 +25,29 @@ public:
     using State     = std::vector<Colour>;
     using History   = std::array<State, 2>;
 
+// ---- Construction ----------------------------------------------------
     Board();
     explicit Board(BoardSize width);
 
+// ---- Queries ---------------------------------------------------------
     Colour get(std::size_t pos) const;
     std::size_t getWidth() const;
     const State& getState() const;
     const History& getHistory() const;
 
+// ---- Mutation --------------------------------------------------------
     bool setWidth(BoardSize width);
     bool setBoardState(const std::string& state);
     bool placeStone(std::size_t pos, Colour colour);
     bool removeStone(std::size_t pos);
     void resetBoard();
 
+// ---- History / ko ----------------------------------------------------
     void pushHistory();
     void resetHistory();
     void revertHistory();
 
+// ---- Utilities -------------------------------------------------------
     void print() const;
     static bool isValidColour(Colour colour);
     static std::string to_string(const State& state);

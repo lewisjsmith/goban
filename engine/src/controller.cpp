@@ -12,7 +12,6 @@
 #include "board.h"
 
 namespace {
-
     // getPositionsAroundStone
     std::vector<std::size_t> getNeighbours(std::size_t width, std::size_t pos) {
 
@@ -131,8 +130,12 @@ namespace {
 
 // No longer mutates board
 MoveResponse evalMove(const Board& board, std::size_t pos, Colour colour) {
+    if(colour != Colour::BLACK && colour != Colour::WHITE) return {MoveEvaluation::INVALID_COLOUR, {}};
+    if(board.get(pos) == Colour::OOB)                      return {MoveEvaluation::OUT_OF_BOUNDS, {}};
+    if(board.get(pos) != Colour::CLEAR)                    return {MoveEvaluation::FILLED, {}};
+
     Board next = board;
-    if(!next.placeStone(pos, colour)) return MoveResponse{MoveEvaluation::FILLED, {}};
+    next.placeStone(pos, colour);
 
     std::vector<std::size_t> group = getGroup(next, pos, colour);
     std::vector<std::size_t> groupNeighbours = getGroupNeighbours(next, group, colour);
@@ -156,7 +159,6 @@ MoveResponse evalMove(const Board& board, std::size_t pos, Colour colour) {
         std::vector<std::size_t> oppositeGroupLiberties = getLiberties(next, oppositeGroupNeighbours);
 
         if(oppositeGroupLiberties.empty()) {
-            // std::sort(oppositeGroup.begin(), oppositeGroup.end());
             for(auto& stone : oppositeGroup) {
                 next.removeStone(stone);
                 deadStones.insert(stone);
@@ -211,8 +213,12 @@ std::string evalResponse(const MoveResponse& response, std::size_t pos, Colour c
         case MoveEvaluation::KO:
             res << " ko";
             break;
-        default:
-            return "error evaluation";
+        case MoveEvaluation::INVALID_COLOUR:
+            res << " colour";
+            break;
+        case MoveEvaluation::OUT_OF_BOUNDS:
+            res << " oob";
+            break;
         }
         res << " " << pos << " " << static_cast<int>(colour);
         return res.str();
@@ -229,81 +235,3 @@ void evalUpdate(Board& board, std::size_t pos, Colour colour, const MoveResponse
         board.pushHistory();
     }
 };
-
-// std::string evaluationResponse(MoveEvaluation eval, std::size_t latestPos, Colour latestColour, const std::set<std::size_t>& deadStones) {
-//     switch(eval) {
-//         case MoveEvaluation::OK:
-//         {
-//             std::ostringstream oss("");
-//             for(auto start = deadStones.begin(); start != deadStones.end(); start++) {
-//                 oss << " ";
-//                 oss << static_cast<int>(*start);
-//             }
-//             if(deadStones.empty()) return std::string("ok") + " " + std::to_string(latestPos) + " " + std::to_string(static_cast<int>(latestColour));
-//             return std::string("ok") + " " + std::to_string(latestPos) + " " + std::to_string(static_cast<int>(latestColour)) + " " + "dead" + oss.str();
-//         }
-//         case MoveEvaluation::FILLED:
-//         {
-//             return std::string("invalid filled") + " " + std::to_string(latestPos);
-//         }
-//         case MoveEvaluation::SUICIDE:
-//         {
-//             return std::string("invalid suicide") + " " + std::to_string(latestPos) + " " + std::to_string(static_cast<int>(latestColour));
-//         }
-//         case MoveEvaluation::KO:
-//         {
-//             return std::string("invalid ko") + " " + std::to_string(latestPos) + " " + std::to_string(static_cast<int>(latestColour));
-//         }
-//     }
-//     return "evaluation error";
-// }
-
-// std::string evaluateBoard(Board& board, std::size_t latestPos, Colour latestColour) {
-//     std::vector<std::size_t> group = getGroup(board, latestPos, latestColour);
-//     std::vector<std::size_t> groupNeighbours = getGroupNeighbours(board, group, latestColour);
-//     std::vector<std::size_t> oppositeColourNeighbours = getOppositeColourNeighbours(board, groupNeighbours);
-//     std::vector<std::size_t> liberties = getLiberties(board, groupNeighbours);
-
-//     std::set<std::size_t> deadStones;
-
-//     if(oppositeColourNeighbours.empty()){
-//         if(!isKoRepetition(board)) {
-//             board.pushHistory();
-//             return evaluationResponse(MoveEvaluation::OK, latestPos, latestColour, deadStones);
-//         }
-//         else {
-//             board.revertHistory();
-//             return evaluationResponse(MoveEvaluation::KO, latestPos, latestColour, deadStones);
-//         }
-//     } 
-
-//     Colour oppositeColour = board.get(oppositeColourNeighbours[0]);
-//     for(auto& n : oppositeColourNeighbours) {
-//         if(deadStones.count(n) == 1) continue;
-//         std::vector<std::size_t> oppositeGroup = getGroup(board, n, oppositeColour);
-//         std::vector<std::size_t> oppositeGroupNeighbours = getGroupNeighbours(board, oppositeGroup, oppositeColour);
-//         std::vector<std::size_t> oppositeGroupLiberties = getLiberties(board, oppositeGroupNeighbours);
-
-//         if(oppositeGroupLiberties.empty()) {
-//             std::sort(oppositeGroup.begin(), oppositeGroup.end());
-//             for(auto& stone : oppositeGroup) {
-//                 board.removeStone(stone);
-//                 deadStones.insert(stone);
-//             }
-//         }
-//     }
-
-//     if (deadStones.empty() && liberties.empty()) {
-//         board.revertHistory();
-//         return evaluationResponse(MoveEvaluation::SUICIDE, latestPos, latestColour, deadStones);
-//     }
-
-//     if(!isKoRepetition(board)) {
-//         board.pushHistory();
-//         return evaluationResponse(MoveEvaluation::OK, latestPos, latestColour, deadStones);
-//     }
-//     else {
-//         board.revertHistory();
-//         return evaluationResponse(MoveEvaluation::KO, latestPos, latestColour, deadStones);
-//     }
-// }

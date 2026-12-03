@@ -1,7 +1,9 @@
-#include <vector>
-#include <string>
-#include <algorithm>
+#include <initializer_list>
+#include <ostream>
+#include <set>
 #include <sstream>
+#include <string>
+#include <vector>
 
 #include "gtest/gtest.h"
 
@@ -20,193 +22,43 @@
     54  55  56  57  58  59  60  61  62
     63  64  65  66  67  68  69  70  71
     72  73  74  75  76  77  78  79  80
-*/
-
-TEST(getNeighboursTest, OOB) {
-    Board board(BoardSize::NINE); 
-    std::vector<std::size_t> a = {};
-    std::vector<std::size_t> b = getNeighbours(board, -1);
-    std::vector<std::size_t> c = getNeighbours(board, 81);
-    ASSERT_EQ(a, b);
-    ASSERT_EQ(a, c);
-
-    board = Board(BoardSize::THIRTEEN); 
-    std::vector<std::size_t> d = {};
-    std::vector<std::size_t> e = getNeighbours(board, -1);
-    std::vector<std::size_t> f = getNeighbours(board, 169);
-    ASSERT_EQ(d, e);
-    ASSERT_EQ(d, f);
-
-    board = Board(BoardSize::NINETEEN); 
-    std::vector<std::size_t> g = {};
-    std::vector<std::size_t> h = getNeighbours(board, -1);
-    std::vector<std::size_t> i = getNeighbours(board, 361);
-    ASSERT_EQ(g, h);
-    ASSERT_EQ(g, i);
-}
-
-TEST(getNeighboursTest, BoundarySingleStone9x9) {
-    // Top left
-    Board board(BoardSize::NINE); 
-    std::vector<std::size_t> a = getNeighbours(board, 0);
-    std::vector<std::size_t> b = {1, 9};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-
-    // Top right
-    board.resetBoard(); 
-    a = getNeighbours(board, 8);
-    b = {7, 17};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-
-    // Bottom left
-    board.resetBoard(); 
-    a = getNeighbours(board, 72);
-    b = {63, 73};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-
-    // Bottom right
-    board.resetBoard(); 
-    a = getNeighbours(board, 80);
-    b = {71, 79};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-
-    board.resetBoard(); 
-    a = getNeighbours(board, 9);
-    b = {0, 10, 18};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-}
-
-/*
-    13x13 Board Reference
-
-    0    1    2    3    4    5    6    7    8    9    10   11   12
-    13   14   15   16   17   18   19   20   21   22   23   24   25
-    26   27   28   29   30   31   32   33   34   35   36   37   38
-    39   40   41   42   43   44   45   46   47   48   49   50   51
-    52   53   54   55   56   57   58   59   60   61   62   63   64
-    65   66   67   68   69   70   71   72   73   74   75   76   77
-    78   79   80   81   82   83   84   85   86   87   88   89   90
-    91   92   93   94   95   96   97   98   99   100  101  102  103
-    104  105  106  107  108  109  110  111  112  113  114  115  116
-    117  118  119  120  121  122  123  124  125  126  127  128  129
-    130  131  132  133  134  135  136  137  138  139  140  141  142
-    143  144  145  146  147  148  149  150  151  152  153  154  155
-    156  157  158  159  160  161  162  163  164  165  166  167  168
 
 */
 
-TEST(getNeighboursTest, BoundarySingleStone13x13) {
-    // Top left
-    Board board(BoardSize::THIRTEEN); 
-    std::vector<std::size_t> a = getNeighbours(board, 0);
-    std::vector<std::size_t> b = {1, 13};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
+using Dead = std::set<std::size_t>;
 
-    // Top right
-    board = Board(BoardSize::THIRTEEN); 
-    a = getNeighbours(board, 12);
-    b = {11, 25};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-
-    // Bottom left
-    board = Board(BoardSize::THIRTEEN); 
-    a = getNeighbours(board, 156);
-    b = {143, 157};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-
-    // Bottom right
-    board = Board(BoardSize::THIRTEEN); 
-    a = getNeighbours(board, 168);
-    b = {155, 167};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
+// Readable MoveEvaluation names in gtest failure output (found by gtest via ADL)
+inline void PrintTo(MoveEvaluation eval, std::ostream* os) {
+    switch(eval) {
+        case MoveEvaluation::OK:             *os << "OK"; return;
+        case MoveEvaluation::FILLED:         *os << "FILLED"; return;
+        case MoveEvaluation::SUICIDE:        *os << "SUICIDE"; return;
+        case MoveEvaluation::KO:             *os << "KO"; return;
+        case MoveEvaluation::INVALID_COLOUR: *os << "INVALID_COLOUR"; return;
+        case MoveEvaluation::OUT_OF_BOUNDS:  *os << "OUT_OF_BOUNDS"; return;
+    }
+    *os << "MoveEvaluation(" << static_cast<int>(eval) << ")";
 }
 
-/*
-    19x19 Board Reference
-
-    0    1    2    3    4    5    6    7    8    9    10   11   12   13   14   15   16   17   18
-    19   20   21   22   23   24   25   26   27   28   29   30   31   32   33   34   35   36   37
-    38   39   40   41   42   43   44   45   46   47   48   49   50   51   52   53   54   55   56
-    57   58   59   60   61   62   63   64   65   66   67   68   69   70   71   72   73   74   75
-    76   77   78   79   80   81   82   83   84   85   86   87   88   89   90   91   92   93   94
-    95   96   97   98   99   100  101  102  103  104  105  106  107  108  109  110  111  112  113
-    114  115  116  117  118  119  120  121  122  123  124  125  126  127  128  129  130  131  132
-    133  134  135  136  137  138  139  140  141  142  143  144  145  146  147  148  149  150  151
-    152  153  154  155  156  157  158  159  160  161  162  163  164  165  166  167  168  169  170
-    171  172  173  174  175  176  177  178  179  180  181  182  183  184  185  186  187  188  189
-    190  191  192  193  194  195  196  197  198  199  200  201  202  203  204  205  206  207  208
-    209  210  211  212  213  214  215  216  217  218  219  220  221  222  223  224  225  226  227
-    228  229  230  231  232  233  234  235  236  237  238  239  240  241  242  243  244  245  246
-    247  248  249  250  251  252  253  254  255  256  257  258  259  260  261  262  263  264  265
-    266  267  268  269  270  271  272  273  274  275  276  277  278  279  280  281  282  283  284
-    285  286  287  288  289  290  291  292  293  294  295  296  297  298  299  300  301  302  303
-    304  305  306  307  308  309  310  311  312  313  314  315  316  317  318  319  320  321  322
-    323  324  325  326  327  328  329  330  331  332  333  334  335  336  337  338  339  340  341
-    342  343  344  345  346  347  348  349  350  351  352  353  354  355  356  357  358  359  360
-
-*/
-
-TEST(getNeighboursTest, BoundarySingleStone19x19) {
-
-    // Top left
-    Board board(BoardSize::NINETEEN); 
-    std::vector<std::size_t> a = getNeighbours(board, 0);
-    std::vector<std::size_t> b = {1, 19};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-
-    // Top right
-    board = Board(BoardSize::NINETEEN); 
-    a = getNeighbours(board, 18);
-    b = {17, 37};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-
-    // Bottom left
-    board = Board(BoardSize::NINETEEN); 
-    a = getNeighbours(board, 342);
-    b = {323, 343};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
-
-    // Bottom right
-    board = Board(BoardSize::NINETEEN); 
-    a = getNeighbours(board, 360);
-    b = {341, 359};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
+// Places setup stones; fails the test if any placement is rejected
+static void place(Board& board, std::initializer_list<std::size_t> positions, Colour colour) {
+    for(std::size_t pos : positions) {
+        ASSERT_TRUE(board.placeStone(pos, colour)) << "setup stone at " << pos;
+    }
 }
 
-TEST(getNeighboursTest, NonBoundarySingleStone) {
-    Board board(BoardSize::NINE); 
-    std::vector<std::size_t> a = getNeighbours(board, 11);
-    std::vector<std::size_t> b = {2, 10, 12, 20};
-    std::sort(a.begin(), a.end());
-    std::sort(b.begin(), b.end());
-    ASSERT_EQ(a, b);
+// Evaluates and applies a move, as main.cpp does
+static MoveResponse play(Board& board, std::size_t pos, Colour colour) {
+    MoveResponse res = evalMove(board, pos, colour);
+    evalUpdate(board, pos, colour, res);
+    return res;
 }
+
+static const BoardSize allSizes[] = {BoardSize::NINE, BoardSize::THIRTEEN, BoardSize::NINETEEN};
+
+/* ---------------------------------------------------------------------------------------------
+    Board
+--------------------------------------------------------------------------------------------- */
 
 // set() is now private - placeStone/removeStone are the public mutators
 TEST(placeStoneTest, Inputs) {
@@ -214,13 +66,12 @@ TEST(placeStoneTest, Inputs) {
     bool a = board.placeStone(-1, Colour::BLACK);
     ASSERT_EQ(a, false);
 
-    a = board.placeStone(81, Colour::BLACK); 
+    a = board.placeStone(81, Colour::BLACK);
     ASSERT_EQ(a, false);
 
     a = board.placeStone(0, Colour::OOB);
     ASSERT_EQ(a, false);
 
-    // CLEAR is not a stone - use removeStone instead
     a = board.placeStone(0, Colour::CLEAR);
     ASSERT_EQ(a, false);
 
@@ -277,306 +128,6 @@ TEST(getTest, BoardUpdates) {
     ASSERT_EQ(a, Colour::WHITE);
 }
 
-TEST(getGroupTest, BoundarySingleStone) {
-    Board board(BoardSize::NINE);
-    std::vector<std::size_t> got;
-    std::vector<std::size_t> want;
-
-    // Corners
-    board.placeStone(0, Colour::BLACK);
-    got = getGroup(board, 0, Colour::BLACK);
-    want = {0};
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(8, Colour::BLACK);
-    got = getGroup(board, 8, Colour::BLACK);
-    want = {8};
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(72, Colour::BLACK);
-    got = getGroup(board, 72, Colour::BLACK);
-    want = {72};
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(80, Colour::BLACK);
-    got = getGroup(board, 80, Colour::BLACK);
-    want = {80};
-    ASSERT_EQ(got, want);
-
-    // Sides
-    board.resetBoard(); 
-    board.placeStone(4, Colour::BLACK);
-    got = getGroup(board, 4, Colour::BLACK);
-    want = {4};
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(44, Colour::BLACK);
-    got = getGroup(board, 44, Colour::BLACK);
-    want = {44};
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(76, Colour::BLACK);
-    got = getGroup(board, 76, Colour::BLACK);
-    want = {76};
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(36, Colour::BLACK);
-    got = getGroup(board, 36, Colour::BLACK);
-    want = {36};
-    ASSERT_EQ(got, want);
-}
-
-TEST(getGroupTest, SingleStone) {
-    Board board(BoardSize::NINE);
-    std::vector<std::size_t> got;
-    std::vector<std::size_t> want;
-    board.placeStone(31, Colour::BLACK);
-    got = getGroup(board, 31, Colour::BLACK);
-    want = {31};
-    ASSERT_EQ(got, want);
-}
-
-TEST(getGroupTest, BoundaryGroup) {
-    Board board(BoardSize::NINE);
-    std::vector<std::size_t> got;
-    std::vector<std::size_t> want;
-    board.placeStone(0, Colour::BLACK);
-    board.placeStone(1, Colour::BLACK);
-    board.placeStone(9, Colour::BLACK);
-    got = getGroup(board, 0, Colour::BLACK);
-    want = {0, 1, 9};
-    ASSERT_EQ(got, want);
-}
-
-TEST(getGroupTest, Group) {
-    Board board(BoardSize::NINE);
-    std::vector<std::size_t> got;
-    std::vector<std::size_t> want;
-    board.placeStone(22, Colour::BLACK);
-    board.placeStone(31, Colour::BLACK);
-    board.placeStone(40, Colour::BLACK);
-    board.placeStone(30, Colour::BLACK);
-    board.placeStone(32, Colour::BLACK);
-    got = getGroup(board, 31, Colour::BLACK);
-    want = {22, 30, 31, 32, 40};
-    std::sort(got.begin(), got.end());
-    ASSERT_EQ(got, want);
-}
-
-TEST(getGroupNeighboursTest, Group) {
-    Board board(BoardSize::NINE);
-    std::vector<std::size_t> got;
-    std::vector<std::size_t> want;
-    board.placeStone(0, Colour::BLACK);
-    board.placeStone(1, Colour::BLACK);
-    board.placeStone(9, Colour::BLACK);
-    got = getGroupNeighbours(board, {0, 1, 9}, Colour::BLACK);
-    want = {2, 10, 18};
-    ASSERT_EQ(got, want);  
-    
-
-    board.resetBoard(); 
-    board.placeStone(30, Colour::BLACK);
-    board.placeStone(31, Colour::BLACK);
-    board.placeStone(32, Colour::BLACK);
-    board.placeStone(39, Colour::BLACK);
-    board.placeStone(41, Colour::BLACK);
-    board.placeStone(42, Colour::BLACK);
-    board.placeStone(43, Colour::BLACK);
-    board.placeStone(48, Colour::BLACK);
-    board.placeStone(49, Colour::BLACK);
-    board.placeStone(50, Colour::BLACK);
-    got = getGroupNeighbours(board, {30, 31, 32, 39, 41, 42, 43, 48, 49, 50}, Colour::BLACK);
-    std::sort(got.begin(), got.end());
-    want = {21, 22, 23, 29, 33, 34, 38, 40, 44, 47, 51, 52, 57, 58, 59};
-    ASSERT_EQ(got, want);   
-}
-
-TEST(getLibertiesTest, Group) {
-    Board board(BoardSize::NINE);
-    std::vector<std::size_t> got;
-    std::vector<std::size_t> want;
-    board.placeStone(0, Colour::BLACK);
-    got = getLiberties(board, {1, 9});
-    want = {1, 9};
-    std::sort(got.begin(), got.end());
-    std::sort(want.begin(), want.end());
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(0, Colour::BLACK);
-    board.placeStone(1, Colour::WHITE);
-    got = getLiberties(board, {1, 9});
-    want = {9};
-    std::sort(got.begin(), got.end());
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(30, Colour::BLACK);
-    board.placeStone(31, Colour::BLACK);
-    board.placeStone(32, Colour::BLACK);
-    board.placeStone(39, Colour::BLACK);
-    board.placeStone(41, Colour::BLACK);
-    board.placeStone(42, Colour::BLACK);
-    board.placeStone(43, Colour::BLACK);
-    board.placeStone(48, Colour::BLACK);
-    board.placeStone(49, Colour::BLACK);
-    board.placeStone(50, Colour::BLACK);
-    board.placeStone(22, Colour::WHITE);
-    board.placeStone(44, Colour::WHITE);
-    board.placeStone(57, Colour::WHITE);
-    got = getLiberties(board, {21, 22, 23, 29, 33, 34, 38, 40, 44, 47, 51, 52, 57, 58, 59});
-    std::sort(got.begin(), got.end());
-    want = {21, 23, 29, 33, 34, 38, 40, 47, 51, 52, 58, 59};
-    ASSERT_EQ(got, want); 
-}
-
-TEST(getOppositeColourNeighboursTest, Group) {
-    Board board(BoardSize::NINE);
-    std::vector<std::size_t> got;
-    std::vector<std::size_t> want;
-    board.placeStone(0, Colour::BLACK);
-    got = getOppositeColourNeighbours(board, {1, 9});
-    want = {};
-    std::sort(got.begin(), got.end());
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(0, Colour::BLACK);
-    board.placeStone(1, Colour::WHITE);
-    got = getOppositeColourNeighbours(board, {1, 9});
-    want = {1};
-    std::sort(got.begin(), got.end());
-    ASSERT_EQ(got, want);
-
-    board.resetBoard(); 
-    board.placeStone(30, Colour::BLACK);
-    board.placeStone(31, Colour::BLACK);
-    board.placeStone(32, Colour::BLACK);
-    board.placeStone(39, Colour::BLACK);
-    board.placeStone(41, Colour::BLACK);
-    board.placeStone(42, Colour::BLACK);
-    board.placeStone(43, Colour::BLACK);
-    board.placeStone(48, Colour::BLACK);
-    board.placeStone(49, Colour::BLACK);
-    board.placeStone(50, Colour::BLACK);
-    board.placeStone(22, Colour::WHITE);
-    board.placeStone(44, Colour::WHITE);
-    board.placeStone(57, Colour::WHITE);
-    got = getOppositeColourNeighbours(board, {21, 22, 23, 29, 33, 34, 38, 40, 44, 47, 51, 52, 57, 58, 59});
-    std::sort(got.begin(), got.end());
-    want = {22, 44, 57};
-    ASSERT_EQ(got, want);    
-}
-
-TEST(evaluateBoardTest, Group) {
-    Board board(BoardSize::NINE);
-    std::string got;
-    std::string want;
-    board.placeStone(0, Colour::WHITE);
-    got = evaluateBoard(board, 0, Colour::WHITE);
-    want = "ok 0 2";
-
-    ASSERT_EQ(got, want);
-
-    board.resetBoard();
-    board.placeStone(0, Colour::BLACK);
-    board.placeStone(1, Colour::BLACK);
-    board.placeStone(9, Colour::BLACK);
-    board.placeStone(10, Colour::BLACK);
-
-    board.placeStone(2, Colour::WHITE);
-    board.placeStone(11, Colour::WHITE);
-    board.placeStone(18, Colour::WHITE);
-    board.placeStone(19, Colour::WHITE); 
-
-    got = evaluateBoard(board, 19, Colour::WHITE);
-    want = "ok 19 2 dead 0 1 9 10";
-
-    ASSERT_EQ(got, want);
-
-    board.resetBoard();
-    board.placeStone(30, Colour::BLACK);
-    board.placeStone(31, Colour::BLACK);
-    board.placeStone(32, Colour::BLACK);
-    board.placeStone(39, Colour::BLACK);
-    board.placeStone(41, Colour::BLACK);
-    board.placeStone(48, Colour::BLACK);
-    board.placeStone(49, Colour::BLACK);
-    board.placeStone(50, Colour::BLACK);
-
-    board.placeStone(21, Colour::WHITE);
-    board.placeStone(22, Colour::WHITE);
-    board.placeStone(23, Colour::WHITE);
-    board.placeStone(29, Colour::WHITE); 
-    board.placeStone(33, Colour::WHITE);
-    board.placeStone(38, Colour::WHITE);
-    board.placeStone(40, Colour::WHITE);
-    board.placeStone(42, Colour::WHITE);
-    board.placeStone(47, Colour::WHITE); 
-    board.placeStone(51, Colour::WHITE);
-    board.placeStone(57, Colour::WHITE);
-    board.placeStone(58, Colour::WHITE);
-    board.placeStone(59, Colour::WHITE); 
-
-    got = evaluateBoard(board, 40, Colour::WHITE);
-    want = "ok 40 2 dead 30 31 32 39 41 48 49 50";
-
-    ASSERT_EQ(got, want);
-
-    board.resetBoard();
-    board.placeStone(20, Colour::BLACK);
-    board.placeStone(28, Colour::BLACK);
-    board.placeStone(38, Colour::BLACK);
-    board.placeStone(30, Colour::BLACK);
-    board.placeStone(22, Colour::BLACK);
-    board.placeStone(32, Colour::BLACK);
-    board.placeStone(40, Colour::BLACK);
-
-    board.placeStone(29, Colour::WHITE);
-    board.placeStone(31, Colour::WHITE);
-
-    got = evaluateBoard(board, 30 , Colour::BLACK);
-    want = "ok 30 1 dead 29 31";
-
-    ASSERT_EQ(got, want);
-
-    board.resetBoard();
-    board.placeStone(30, Colour::BLACK);
-    board.placeStone(31, Colour::BLACK);
-    board.placeStone(32, Colour::BLACK);
-    board.placeStone(39, Colour::BLACK);
-    board.placeStone(41, Colour::BLACK);
-    board.placeStone(48, Colour::BLACK);
-    board.placeStone(49, Colour::BLACK);
-    board.placeStone(50, Colour::BLACK);
-
-    board.placeStone(21, Colour::WHITE);
-    board.placeStone(22, Colour::WHITE);
-    board.placeStone(23, Colour::WHITE);
-    board.placeStone(29, Colour::WHITE); 
-    
-    board.placeStone(38, Colour::WHITE);
-    board.placeStone(40, Colour::WHITE);
-    board.placeStone(42, Colour::WHITE);
-    board.placeStone(47, Colour::WHITE); 
-    board.placeStone(51, Colour::WHITE);
-    board.placeStone(57, Colour::WHITE);
-    board.placeStone(58, Colour::WHITE);
-    board.placeStone(59, Colour::WHITE); 
-
-    got = evaluateBoard(board, 40, Colour::WHITE);
-    want = "invalid suicide 40 2";
-
-    ASSERT_EQ(got, want);
-}
-
 TEST(setBoardState, Set9x9) {
     // Happy path
     Board board(BoardSize::NINE);
@@ -591,13 +142,13 @@ TEST(setBoardState, Set9x9) {
 
     bool success = true;
 
-    // OOB value
+    // OOB value, x = 3
     board.resetBoard();
     input = "012201120210102211001221012112320101220110202011202210102120011221001202010212110";
     success = board.setBoardState(input);
     ASSERT_EQ(success, false);
 
-    // Erroneous value number
+    // Erroneous value number, x > 2
     success = true;
     board.resetBoard();
     input = "012201120210102211001221012112020101220115202011202210102120011221001202010212110";
@@ -619,31 +170,360 @@ TEST(setBoardState, Set9x9) {
     ASSERT_EQ(success, false);
 }
 
-TEST(koRule, Repetiton) {
-    Board board(BoardSize::NINE);
-    std::string input = std::string("000000000") + \
-                        std::string("000100000") + \
-                        std::string("001010000") + \
-                        std::string("002120000") + \
-                        std::string("000200000") + \
-                        std::string("000000000") + \
-                        std::string("000000000") + \
-                        std::string("000000000") + \
-                        std::string("000000000");
-    bool success = board.setBoardState(input);
-    EXPECT_EQ(success, true);
+/* ---------------------------------------------------------------------------------------------
+    evalMove - input validation
+--------------------------------------------------------------------------------------------- */
 
-    board.pushHistory();
-    
-    board.placeStone(21, Colour::WHITE);
-    board.removeStone(30);
-    board.pushHistory();
-    EXPECT_EQ(isKoRepetition(board), false);
-    
-    board.placeStone(30, Colour::BLACK);
-    board.removeStone(21);
-    ASSERT_EQ(isKoRepetition(board), true);
-    
-    std::string got = evaluateBoard(board, 30, Colour::BLACK);
-    ASSERT_EQ(got, "invalid ko 30 1");
+TEST(evalMoveTest, InvalidColour) {
+    Board board(BoardSize::NINE);
+    EXPECT_EQ(evalMove(board, 40, Colour::CLEAR).eval, MoveEvaluation::INVALID_COLOUR);
+    EXPECT_EQ(evalMove(board, 40, Colour::OOB).eval, MoveEvaluation::INVALID_COLOUR);
+    EXPECT_EQ(evalMove(board, 40, static_cast<Colour>(4)).eval, MoveEvaluation::INVALID_COLOUR);
+}
+
+TEST(evalMoveTest, OutOfBounds) {
+    for(BoardSize size : allSizes) {
+        std::size_t width = static_cast<std::size_t>(size);
+        SCOPED_TRACE("width " + std::to_string(width));
+        Board board(size);
+        EXPECT_EQ(evalMove(board, width * width, Colour::BLACK).eval, MoveEvaluation::OUT_OF_BOUNDS);
+        EXPECT_EQ(evalMove(board, -1, Colour::BLACK).eval, MoveEvaluation::OUT_OF_BOUNDS);
+    }
+}
+
+// Colour is validated before position
+TEST(evalMoveTest, InvalidColourCheckedFirst) {
+    Board board(BoardSize::NINE);
+    EXPECT_EQ(evalMove(board, 81, Colour::CLEAR).eval, MoveEvaluation::INVALID_COLOUR);
+}
+
+TEST(evalMoveTest, Filled) {
+    Board board(BoardSize::NINE);
+    place(board, {40}, Colour::BLACK);
+    EXPECT_EQ(evalMove(board, 40, Colour::WHITE).eval, MoveEvaluation::FILLED);
+    EXPECT_EQ(evalMove(board, 40, Colour::BLACK).eval, MoveEvaluation::FILLED);
+}
+
+/* ---------------------------------------------------------------------------------------------
+    evalMove - plain placement
+--------------------------------------------------------------------------------------------- */
+
+TEST(evalMoveTest, EmptyBoardCornersEdgesCentre) {
+    for(BoardSize size : allSizes) {
+        std::size_t w = static_cast<std::size_t>(size);
+        SCOPED_TRACE("width " + std::to_string(w));
+        Board board(size);
+        for(std::size_t pos : {std::size_t{0}, w - 1, w*w - w, w*w - 1,     // corners
+                               w / 2, (w / 2) * w, (w / 2) * w + w - 1,     // top, left, right edge
+                               w*w - w + w / 2,                             // bottom edge
+                               (w / 2) * w + w / 2}) {                      // centre
+            MoveResponse res = evalMove(board, pos, Colour::BLACK);
+            EXPECT_EQ(res.eval, MoveEvaluation::OK) << "pos " << pos;
+            EXPECT_EQ(res.dead, Dead{}) << "pos " << pos;
+        }
+    }
+}
+
+// evalMove works on a copy - neither the state nor the history may change
+TEST(evalMoveTest, DoesNotModifyBoard) {
+    Board board(BoardSize::NINE);
+    place(board, {0, 1, 9, 10}, Colour::BLACK);
+    place(board, {2, 11, 18}, Colour::WHITE);
+    board.resetHistory();
+
+    const Board::State state = board.getState();
+    const Board::History history = board.getHistory();
+
+    MoveResponse res = evalMove(board, 19, Colour::WHITE);
+    ASSERT_EQ(res.eval, MoveEvaluation::OK);
+
+    EXPECT_EQ(board.getState(), state);
+    EXPECT_EQ(board.getHistory(), history);
+}
+
+/* ---------------------------------------------------------------------------------------------
+    evalMove - captures
+    These replace the old getNeighbours/getGroup tests: a capture only happens if the
+    neighbours and group are computed correctly, including at corners and edges.
+--------------------------------------------------------------------------------------------- */
+
+// A stone in each corner, on every board size, is captured by its two neighbours.
+// Catches wrap-around bugs: e.g. if w-1 wrongly had w as a "right" neighbour, the corner
+// would keep a liberty and survive.
+TEST(evalMoveTest, CornerCaptureAllSizes) {
+    for(BoardSize size : allSizes) {
+        std::size_t w = static_cast<std::size_t>(size);
+
+        struct Corner { std::size_t pos, first, last; };
+        const Corner corners[] = {
+            {0,         1,             w},                  // top left
+            {w - 1,     w - 2,         2*w - 1},            // top right
+            {w*w - w,   w*w - 2*w,     w*w - w + 1},        // bottom left
+            {w*w - 1,   w*w - 1 - w,   w*w - 2},            // bottom right
+        };
+
+        for(const Corner& c : corners) {
+            SCOPED_TRACE("width " + std::to_string(w) + " corner " + std::to_string(c.pos));
+            Board board(size);
+            place(board, {c.pos}, Colour::BLACK);
+            place(board, {c.first}, Colour::WHITE);
+            board.resetHistory();
+
+            MoveResponse res = evalMove(board, c.last, Colour::WHITE);
+            EXPECT_EQ(res.eval, MoveEvaluation::OK);
+            EXPECT_EQ(res.dead, Dead{c.pos});
+        }
+    }
+}
+
+// A stone in the middle of each edge, on every board size, is captured by its three neighbours.
+TEST(evalMoveTest, EdgeCaptureAllSizes) {
+    for(BoardSize size : allSizes) {
+        std::size_t w = static_cast<std::size_t>(size);
+        std::size_t m = w / 2;
+
+        struct Edge { std::size_t pos, a, b, last; };
+        const Edge edges[] = {
+            {m,               m - 1,               m + 1,               m + w},              // top
+            {m*w + w - 1,     m*w + w - 1 - w,     m*w + w - 1 + w,     m*w + w - 2},        // right
+            {w*w - w + m,     w*w - w + m - 1,     w*w - w + m + 1,     w*w - 2*w + m},      // bottom
+            {m*w,             m*w - w,             m*w + w,             m*w + 1},            // left
+        };
+
+        for(const Edge& e : edges) {
+            SCOPED_TRACE("width " + std::to_string(w) + " edge " + std::to_string(e.pos));
+            Board board(size);
+            place(board, {e.pos}, Colour::BLACK);
+            place(board, {e.a, e.b}, Colour::WHITE);
+            board.resetHistory();
+
+            MoveResponse res = evalMove(board, e.last, Colour::WHITE);
+            EXPECT_EQ(res.eval, MoveEvaluation::OK);
+            EXPECT_EQ(res.dead, Dead{e.pos});
+        }
+    }
+}
+
+TEST(evalMoveTest, CentreCapture) {
+    Board board(BoardSize::NINE);
+    place(board, {40}, Colour::BLACK);
+    place(board, {31, 39, 41}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 49, Colour::WHITE);
+    EXPECT_EQ(res.eval, MoveEvaluation::OK);
+    EXPECT_EQ(res.dead, Dead{40});
+}
+
+TEST(evalMoveTest, CornerGroupCapture) {
+    Board board(BoardSize::NINE);
+    place(board, {0, 1, 9, 10}, Colour::BLACK);
+    place(board, {2, 11, 18}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 19, Colour::WHITE);
+    EXPECT_EQ(res.eval, MoveEvaluation::OK);
+    EXPECT_EQ(res.dead, (Dead{0, 1, 9, 10}));
+}
+
+// White fills black's internal eye; the placed stone has no liberties but captures
+TEST(evalMoveTest, EyeCapture) {
+    Board board(BoardSize::NINE);
+    place(board, {30, 31, 32, 39, 41, 48, 49, 50}, Colour::BLACK);
+    place(board, {21, 22, 23, 29, 33, 38, 42, 47, 51, 57, 58, 59}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 40, Colour::WHITE);
+    EXPECT_EQ(res.eval, MoveEvaluation::OK);
+    EXPECT_EQ(res.dead, (Dead{30, 31, 32, 39, 41, 48, 49, 50}));
+}
+
+// One move captures two separate groups
+TEST(evalMoveTest, MultiGroupCapture) {
+    Board board(BoardSize::NINE);
+    place(board, {20, 22, 28, 32, 38, 40}, Colour::BLACK);
+    place(board, {29, 31}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 30, Colour::BLACK);
+    EXPECT_EQ(res.eval, MoveEvaluation::OK);
+    EXPECT_EQ(res.dead, (Dead{29, 31}));
+}
+
+// A capture with no liberties of its own is not suicide
+TEST(evalMoveTest, CaptureWithNoLibertiesIsNotSuicide) {
+    Board board(BoardSize::NINE);
+    place(board, {0, 10, 18}, Colour::BLACK);
+    place(board, {1}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 9, Colour::WHITE);
+    EXPECT_EQ(res.eval, MoveEvaluation::OK);
+    EXPECT_EQ(res.dead, Dead{0});
+}
+
+// Diagonal stones are not connected, so only the corner stone is captured
+TEST(evalMoveTest, DiagonalStoneNotInGroup) {
+    Board board(BoardSize::NINE);
+    place(board, {0, 10}, Colour::BLACK);
+    place(board, {1}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 9, Colour::WHITE);
+    EXPECT_EQ(res.eval, MoveEvaluation::OK);
+    EXPECT_EQ(res.dead, Dead{0});
+}
+
+TEST(evalMoveTest, StoneWithLibertyNotCaptured) {
+    Board board(BoardSize::NINE);
+    place(board, {40}, Colour::BLACK);
+    place(board, {31, 39}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 41, Colour::WHITE);
+    EXPECT_EQ(res.eval, MoveEvaluation::OK);
+    EXPECT_EQ(res.dead, Dead{});
+}
+
+// The group's only liberty is at the far end from the move
+TEST(evalMoveTest, GroupWithDistantLibertyNotCaptured) {
+    Board board(BoardSize::NINE);
+    place(board, {0, 1, 2}, Colour::BLACK);
+    place(board, {9, 10}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 11, Colour::WHITE);
+    EXPECT_EQ(res.eval, MoveEvaluation::OK);
+    EXPECT_EQ(res.dead, Dead{});
+}
+
+/* ---------------------------------------------------------------------------------------------
+    evalMove - suicide
+--------------------------------------------------------------------------------------------- */
+
+TEST(evalMoveTest, SingleStoneSuicide) {
+    Board board(BoardSize::NINE);
+    place(board, {1, 9}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 0, Colour::BLACK);
+    EXPECT_EQ(res.eval, MoveEvaluation::SUICIDE);
+    EXPECT_EQ(res.dead, Dead{});
+}
+
+// Black joins its own stone, and the combined group has no liberties
+TEST(evalMoveTest, GroupSuicide) {
+    Board board(BoardSize::NINE);
+    place(board, {0}, Colour::BLACK);
+    place(board, {1, 10, 18}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 9, Colour::BLACK);
+    EXPECT_EQ(res.eval, MoveEvaluation::SUICIDE);
+    EXPECT_EQ(res.dead, Dead{});
+}
+
+// As EyeCapture, but black keeps a liberty at 33, so white 40 captures nothing
+TEST(evalMoveTest, EyeSuicide) {
+    Board board(BoardSize::NINE);
+    place(board, {30, 31, 32, 39, 41, 48, 49, 50}, Colour::BLACK);
+    place(board, {21, 22, 23, 29, 38, 42, 47, 51, 57, 58, 59}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = evalMove(board, 40, Colour::WHITE);
+    EXPECT_EQ(res.eval, MoveEvaluation::SUICIDE);
+    EXPECT_EQ(res.dead, Dead{});
+}
+
+/* ---------------------------------------------------------------------------------------------
+    evalMove - ko
+    Played as a real sequence with evalUpdate, so the history is maintained as in main.cpp.
+--------------------------------------------------------------------------------------------- */
+
+// Black 30 is in atari; white 21 captures it, creating a ko
+static std::string koPosition() {
+    return std::string("000000000")
+                     + "000100000"
+                     + "001010000"
+                     + "002120000"
+                     + "000200000"
+                     + "000000000"
+                     + "000000000"
+                     + "000000000"
+                     + "000000000";
+}
+
+TEST(evalMoveTest, KoImmediateRetakeRejected) {
+    Board board(BoardSize::NINE);
+    ASSERT_TRUE(board.setBoardState(koPosition()));    // also resets history
+
+    MoveResponse take = play(board, 21, Colour::WHITE);
+    ASSERT_EQ(take.eval, MoveEvaluation::OK);
+    ASSERT_EQ(take.dead, Dead{30});
+
+    MoveResponse retake = evalMove(board, 30, Colour::BLACK);
+    EXPECT_EQ(retake.eval, MoveEvaluation::KO);
+    EXPECT_EQ(retake.dead, Dead{});
+}
+
+TEST(evalMoveTest, KoRetakeAllowedAfterOtherMoves) {
+    Board board(BoardSize::NINE);
+    ASSERT_TRUE(board.setBoardState(koPosition()));
+
+    ASSERT_EQ(play(board, 21, Colour::WHITE).eval, MoveEvaluation::OK);
+    ASSERT_EQ(play(board, 60, Colour::BLACK).eval, MoveEvaluation::OK);    // ko threat elsewhere
+    ASSERT_EQ(play(board, 70, Colour::WHITE).eval, MoveEvaluation::OK);    // white answers
+
+    MoveResponse retake = evalMove(board, 30, Colour::BLACK);
+    EXPECT_EQ(retake.eval, MoveEvaluation::OK);
+    EXPECT_EQ(retake.dead, Dead{21});
+}
+
+/* ---------------------------------------------------------------------------------------------
+    evalUpdate
+--------------------------------------------------------------------------------------------- */
+
+TEST(evalUpdateTest, AppliesOkMove) {
+    Board board(BoardSize::NINE);
+    place(board, {0, 1, 9, 10}, Colour::BLACK);
+    place(board, {2, 11, 18}, Colour::WHITE);
+    board.resetHistory();
+
+    MoveResponse res = play(board, 19, Colour::WHITE);
+    ASSERT_EQ(res.eval, MoveEvaluation::OK);
+
+    EXPECT_EQ(board.get(19), Colour::WHITE);
+    for(std::size_t pos : {0, 1, 9, 10}) {
+        EXPECT_EQ(board.get(pos), Colour::CLEAR) << "pos " << pos;
+    }
+    EXPECT_EQ(board.getHistory()[1], board.getState());     // move pushed to history
+}
+
+TEST(evalUpdateTest, IgnoresInvalidMove) {
+    Board board(BoardSize::NINE);
+    place(board, {1, 9}, Colour::WHITE);
+    board.resetHistory();
+
+    const Board::State state = board.getState();
+    const Board::History history = board.getHistory();
+
+    MoveResponse res = play(board, 0, Colour::BLACK);
+    ASSERT_EQ(res.eval, MoveEvaluation::SUICIDE);
+
+    EXPECT_EQ(board.getState(), state);
+    EXPECT_EQ(board.getHistory(), history);
+}
+
+/* ---------------------------------------------------------------------------------------------
+    evalResponse - protocol strings
+--------------------------------------------------------------------------------------------- */
+
+TEST(evalResponseTest, Formats) {
+    EXPECT_EQ(evalResponse({MoveEvaluation::OK, {}}, 0, Colour::WHITE), "ok 0 2");
+    EXPECT_EQ(evalResponse({MoveEvaluation::OK, {0, 1, 9, 10}}, 19, Colour::WHITE), "ok 19 2 dead 0 1 9 10");
+    EXPECT_EQ(evalResponse({MoveEvaluation::FILLED, {}}, 5, Colour::BLACK), "invalid filled 5 1");
+    EXPECT_EQ(evalResponse({MoveEvaluation::SUICIDE, {}}, 40, Colour::WHITE), "invalid suicide 40 2");
+    EXPECT_EQ(evalResponse({MoveEvaluation::KO, {}}, 30, Colour::BLACK), "invalid ko 30 1");
+    EXPECT_EQ(evalResponse({MoveEvaluation::INVALID_COLOUR, {}}, 5, Colour::CLEAR), "invalid colour 5 0");
+    EXPECT_EQ(evalResponse({MoveEvaluation::OUT_OF_BOUNDS, {}}, 81, Colour::BLACK), "invalid oob 81 1");
 }

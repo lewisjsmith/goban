@@ -32,8 +32,9 @@ enum class MoveEvaluation {
     OK,
     FILLED,
     SUICIDE,
-    KO
-    // WRONG: invalid colour or position
+    KO,
+    INVALID_COLOUR,
+    OUT_OF_BOUNDS
 };
 
 struct MoveResponse {
@@ -45,4 +46,4 @@ MoveResponse    evalMove(const Board& board, std::size_t pos, Colour colour);
 std::string     evalResponse(const MoveResponse& response, std::size_t pos, Colour colour);
 void            evalUpdate(Board& board, std::size_t pos, Colour colour, const MoveResponse& res);
 
-#endif 
+#endif
