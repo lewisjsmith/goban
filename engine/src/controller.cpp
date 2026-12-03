@@ -231,3 +231,7 @@ void evalUpdate(Board& board, std::size_t pos, Colour colour, const MoveResponse
         board.pushHistory();
     }
 }
+
+std::string evalScore(const Board& board, const std::set<std::size_t>& dead) {
+    return "hello world!";
+}

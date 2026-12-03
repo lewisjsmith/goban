@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
+#include "nlohmann/json.hpp"
 
 #include "board.h"
 #include "controller.h"
@@ -526,4 +527,36 @@ TEST(evalResponseTest, Formats) {
     EXPECT_EQ(evalResponse({MoveEvaluation::KO, {}}, 30, Colour::BLACK), "invalid ko 30 1");
     EXPECT_EQ(evalResponse({MoveEvaluation::INVALID_COLOUR, {}}, 5, Colour::CLEAR), "invalid colour 5 0");
     EXPECT_EQ(evalResponse({MoveEvaluation::OUT_OF_BOUNDS, {}}, 81, Colour::BLACK), "invalid oob 81 1");
+}
+
+/* ---------------------------------------------------------------------------------------------
+    evalScore
+--------------------------------------------------------------------------------------------- */
+
+#include <fstream>
+using namespace nlohmann;
+
+#include <iostream>
+
+TEST(evalScoreTest, TestSet) {
+    std::ifstream f(TEST_DATA_DIR "/go_test_boards.json");
+    ASSERT_TRUE(f.is_open()) << "could not open " TEST_DATA_DIR "/go_test_boards.json";
+    
+    json data = json::parse(f);
+
+    for(const auto& d : data) {
+        SCOPED_TRACE("id: " + d["id"].get<std::string>());
+
+        Board board(static_cast<BoardSize>(d["size"].get<std::size_t>()));
+        board.setBoardState(d["board"].get<std::string>());
+
+        std::set<std::size_t> dead = d["dead"].get<std::set<std::size_t>>();
+
+        EXPECT_EQ(
+            evalScore(board, dead), 
+            std::to_string(static_cast<int>(d["score"]["area_scoring"]["black"])) + " " + 
+            std::to_string(static_cast<int>(d["score"]["area_scoring"]["white"]))
+        ) << "got: " << evalScore(board, dead);
+    };
+
 }
