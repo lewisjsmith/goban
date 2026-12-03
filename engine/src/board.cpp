@@ -110,10 +110,6 @@ void Board::resetHistory() {
     history_[1] = state_;
 }
 
-void Board::revertHistory() {
-    state_ = history_[1];
-}
-
 // ---- Utilities -------------------------------------------------------
 
 // Helper functions, separate header?
@@ -127,13 +123,6 @@ void Board::print() const {
         }
     }
     std::cout << out.str() << std::endl;
-}
-
-// Possibly refactor
-bool Board::isValidColour(Colour colour) {
-    return colour == Colour::BLACK ||
-        colour == Colour::WHITE ||
-        colour == Colour::CLEAR;
 }
 
 std::string Board::to_string(const State& state) {

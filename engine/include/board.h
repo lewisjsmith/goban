@@ -1,5 +1,5 @@
-#ifndef  BOARD_H
-#define  BOARD_H
+#ifndef BOARD_H
+#define BOARD_H
 
 #include <array>
 #include <cstddef>
@@ -7,7 +7,7 @@
 #include <vector>
 #include <string>
 
-enum class Colour : uint8_t {
+enum class Colour : std::uint8_t {
     CLEAR = 0,
     BLACK = 1,
     WHITE = 2,
@@ -45,11 +45,9 @@ public:
 // ---- History / ko ----------------------------------------------------
     void pushHistory();
     void resetHistory();
-    void revertHistory();
 
 // ---- Utilities -------------------------------------------------------
     void print() const;
-    static bool isValidColour(Colour colour);
     static std::string to_string(const State& state);
 
 private:

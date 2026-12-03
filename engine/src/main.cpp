@@ -11,7 +11,8 @@
 
 // Needs standardisation of invalid action std::cout
 // Add echo 
-namespace { 
+// Enable the passing of a "debug" arg command to get automatic printing + more
+namespace {
     std::optional<std::size_t> parseNumber(const std::string& str) {
         std::size_t value = 0;
         auto [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), value);
@@ -106,9 +107,9 @@ namespace {
         {"print",   handlerPrint},
         {"load",    handlerLoad},
     };
-};
+}
 
-int main(int argc, char* argv[]) {    
+int main(int argc, char* argv[]) {
     Board board;
     std::string cmd;
 

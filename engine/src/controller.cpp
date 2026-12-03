@@ -2,14 +2,10 @@
 
 #include <vector>
 #include <unordered_set>
-#include <unordered_map>
 #include <set>
-#include <queue> 
+#include <queue>
 #include <sstream>
 #include <string>
-#include <algorithm>
-
-#include "board.h"
 
 namespace {
     // getPositionsAroundStone
@@ -126,9 +122,8 @@ namespace {
         return true;
     }
 
-};
+}
 
-// No longer mutates board
 MoveResponse evalMove(const Board& board, std::size_t pos, Colour colour) {
     if(colour != Colour::BLACK && colour != Colour::WHITE) return {MoveEvaluation::INVALID_COLOUR, {}};
     if(board.get(pos) == Colour::OOB)                      return {MoveEvaluation::OUT_OF_BOUNDS, {}};
@@ -204,6 +199,8 @@ std::string evalResponse(const MoveResponse& response, std::size_t pos, Colour c
     } else {
         res << "invalid";
         switch(response.eval) {
+        case MoveEvaluation::OK: 
+            break;
         case MoveEvaluation::FILLED:
             res << " filled";
             break;
@@ -225,7 +222,6 @@ std::string evalResponse(const MoveResponse& response, std::size_t pos, Colour c
     }
 }
 
-// Should the placement of the stone be done on a copy of board to evaluate? Or evaluate the one true board and revert?
 void evalUpdate(Board& board, std::size_t pos, Colour colour, const MoveResponse& res) {
     if(res.eval == MoveEvaluation::OK) {
         for(auto& d : res.dead) {
@@ -234,4 +230,4 @@ void evalUpdate(Board& board, std::size_t pos, Colour colour, const MoveResponse
         board.placeStone(pos, colour);
         board.pushHistory();
     }
-};
+}
