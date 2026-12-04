@@ -552,11 +552,9 @@ TEST(evalScoreTest, TestSet) {
 
         std::set<std::size_t> dead = d["dead"].get<std::set<std::size_t>>();
 
-        EXPECT_EQ(
-            evalScore(board, dead), 
-            std::to_string(static_cast<int>(d["score"]["territory_scoring"]["black"])) + " " + 
-            std::to_string(static_cast<int>(d["score"]["territory_scoring"]["white"]))
-        ) << "got: " << evalScore(board, dead);
+        std::pair<int, int> res = evalScore(board, dead);
+        EXPECT_EQ(res.first, static_cast<int>(d["score"]["territory_scoring"]["black"]));
+        EXPECT_EQ(res.second, static_cast<int>(d["score"]["territory_scoring"]["white"]));
     };
 
 }

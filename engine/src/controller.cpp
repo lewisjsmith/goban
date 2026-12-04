@@ -234,64 +234,40 @@ void evalUpdate(Board& board, std::size_t pos, Colour colour, const MoveResponse
     }
 }
 
-// Scores need to be tracked for stone removes mid-game
-// This only works for end-game states given no captures
-std::string evalScore(const Board& board, const std::set<std::size_t>& dead) {
-    Board copy = board;
-
+std::pair<int, int> evalScore(const Board& board, const std::set<std::size_t>& dead) {
     int black = 0;
     int white = 0;
+
+    Board copy = board;
 
     for(const auto& d : dead) {
         if(copy.get(d) == Colour::BLACK) white += 1;
         else if(copy.get(d) == Colour::WHITE) black += 1;
-
         copy.removeStone(d);
     }
     
-    std::set<std::size_t> seen;
-    
-    std::vector<Colour> state = copy.getState();
+    std::size_t size = copy.getState().size();
+    std::vector<std::size_t> seen(size, 0);
 
-    std::queue<std::size_t> queue;
+    for(std::size_t i = 0; i < size; i++) {
+        if(copy.get(i) != Colour::CLEAR || seen[i]) continue;
 
-    for(auto i = 0; i < state.size(); i++) {
-        Colour stone = copy.get(i);
-        if(stone == Colour::CLEAR) queue.push(i);
-    }
-
-    while(!queue.empty()) {
-        std::size_t curr = queue.front();
-        queue.pop();
-        if(seen.count(curr)) continue;
-
-        std::vector<std::size_t> territory = getGroup(copy, curr, Colour::CLEAR);
-        for(auto& s : territory) {
-            seen.insert(s);
-        }
+        std::vector<std::size_t> territory = getGroup(copy, i, Colour::CLEAR);
+        for(auto& t : territory) seen[t] = 1;
 
         std::vector<std::size_t> neighbours = getGroupNeighbours(copy, territory, Colour::CLEAR);
-        Colour flip = Colour::CLEAR;
-        bool both = false;
-        for(auto i = 0; i < neighbours.size(); i++) {
-            if(i == 0) flip = copy.get(neighbours[i]);
-            else {
-                if(copy.get(neighbours[i]) != flip) {
-                    both = true;
-                }
-            }
+
+        bool touchesBlack = false;
+        bool touchesWhite = false;
+
+        for(auto n : neighbours) {
+            if(copy.get(n) == Colour::WHITE) touchesWhite = true;
+            if(copy.get(n) == Colour::BLACK) touchesBlack = true;
         }
-        if(!both) {
-            if(flip == Colour::BLACK) {
-                black += territory.size();
-            } else if(flip == Colour::WHITE) {
-                white += territory.size();
-            }
-        }
+
+        if(touchesBlack && !touchesWhite) black += territory.size();
+        if(!touchesBlack && touchesWhite) white += territory.size();
     }
 
-    std::ostringstream oss;
-    oss << black << " " << white;
-
-    return oss.str();
+    return {black, white};
 }
