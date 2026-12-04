@@ -554,8 +554,8 @@ TEST(evalScoreTest, TestSet) {
 
         EXPECT_EQ(
             evalScore(board, dead), 
-            std::to_string(static_cast<int>(d["score"]["area_scoring"]["black"])) + " " + 
-            std::to_string(static_cast<int>(d["score"]["area_scoring"]["white"]))
+            std::to_string(static_cast<int>(d["score"]["territory_scoring"]["black"])) + " " + 
+            std::to_string(static_cast<int>(d["score"]["territory_scoring"]["white"]))
         ) << "got: " << evalScore(board, dead);
     };
 

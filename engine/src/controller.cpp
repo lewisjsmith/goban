@@ -36,7 +36,9 @@ namespace {
     std::vector<std::size_t> getGroup(const Board& board, std::size_t pos, Colour colour) {
 
         // Impossible player group
-        if(colour == Colour::CLEAR || colour == Colour::OOB) return {};
+        // if(colour == Colour::CLEAR || colour == Colour::OOB) return {};
+        if(colour == Colour::OOB) return {};
+
         // Mismatched call
         if(board.get(pos) != colour) return {};
 
@@ -232,17 +234,64 @@ void evalUpdate(Board& board, std::size_t pos, Colour colour, const MoveResponse
     }
 }
 
+// Scores need to be tracked for stone removes mid-game
+// This only works for end-game states given no captures
 std::string evalScore(const Board& board, const std::set<std::size_t>& dead) {
     Board copy = board;
-    for(const auto& d : dead) copy.removeStone(d);
+
+    int black = 0;
+    int white = 0;
+
+    for(const auto& d : dead) {
+        if(copy.get(d) == Colour::BLACK) white += 1;
+        else if(copy.get(d) == Colour::WHITE) black += 1;
+
+        copy.removeStone(d);
+    }
     
     std::set<std::size_t> seen;
     
     std::vector<Colour> state = copy.getState();
 
-    for(int i = 0; i < state.size(); i++) {
-        
+    std::queue<std::size_t> queue;
+
+    for(auto i = 0; i < state.size(); i++) {
+        Colour stone = copy.get(i);
+        if(stone == Colour::CLEAR) queue.push(i);
     }
 
-    return "29 52";
+    while(!queue.empty()) {
+        std::size_t curr = queue.front();
+        queue.pop();
+        if(seen.count(curr)) continue;
+
+        std::vector<std::size_t> territory = getGroup(copy, curr, Colour::CLEAR);
+        for(auto& s : territory) {
+            seen.insert(s);
+        }
+
+        std::vector<std::size_t> neighbours = getGroupNeighbours(copy, territory, Colour::CLEAR);
+        Colour flip = Colour::CLEAR;
+        bool both = false;
+        for(auto i = 0; i < neighbours.size(); i++) {
+            if(i == 0) flip = copy.get(neighbours[i]);
+            else {
+                if(copy.get(neighbours[i]) != flip) {
+                    both = true;
+                }
+            }
+        }
+        if(!both) {
+            if(flip == Colour::BLACK) {
+                black += territory.size();
+            } else if(flip == Colour::WHITE) {
+                white += territory.size();
+            }
+        }
+    }
+
+    std::ostringstream oss;
+    oss << black << " " << white;
+
+    return oss.str();
 }
