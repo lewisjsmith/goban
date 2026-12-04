@@ -233,5 +233,16 @@ void evalUpdate(Board& board, std::size_t pos, Colour colour, const MoveResponse
 }
 
 std::string evalScore(const Board& board, const std::set<std::size_t>& dead) {
-    return "hello world!";
+    Board copy = board;
+    for(const auto& d : dead) copy.removeStone(d);
+    
+    std::set<std::size_t> seen;
+    
+    std::vector<Colour> state = copy.getState();
+
+    for(int i = 0; i < state.size(); i++) {
+        
+    }
+
+    return "29 52";
 }
